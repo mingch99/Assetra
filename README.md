@@ -1,11 +1,11 @@
 # Assetra
 
-**Your whole financial picture in one place, with an AI advisor that knows your portfolio.**
+**Your whole financial picture in one place, with an AI agent that knows your portfolio.**
 
-Assetra is a personal finance dashboard. You record what you own (stocks, ETFs, crypto, cash, real estate) and what you owe. Assetra values everything with live quotes and shows it as charts. Every trading day, a backend job stores market data (close, volume, returns, volatility) for every symbol you hold. That data and your holdings feed an AI agent that answers questions about your portfolio.
+Assetra is a personal finance dashboard that records your assets (stocks, ETFs, crypto, cash). Assetra values everything with live quotes and shows it as charts. Every trading day, a backend job stores market data (close, volume, returns, volatility) for every symbol you hold. That data and your holdings feed an AI agent that answers questions about your portfolio.
 
 **Live demo:** [assetra-eight.vercel.app](https://assetra-eight.vercel.app)
-**Status:** MVP — core tracking, charts, daily market data pipeline and AI advisor are live.
+**Status:** MVP — core tracking, charts, daily market data pipeline and AI agent are live.
 
 ---
 
@@ -14,13 +14,13 @@ Assetra is a personal finance dashboard. You record what you own (stocks, ETFs, 
 | Feature | Description |
 |---------|-------------|
 | **Holdings** | Add stocks, ETFs and crypto manually (with symbol search), or import them from a broker via Plaid |
-| **Balance sheet** | Record cash, debt and real estate; see total assets, net equity and debt ratio |
+| **Balance sheet** | Where you can see your total assets |
 | **Live valuation** | Quotes from Finnhub (US equities) and CoinGecko (crypto), USD-denominated |
 | **Charts** | Allocation breakdown by type, group and crypto bucket |
 | **Groups** | Bundle holdings into custom groups; filter and chart by group |
 | **Risk snapshot** | Value-weighted portfolio return and volatility over 7d / 30d / YTD / 1Y |
 | **Daily market data** | Weekday job stores OHLCV for each held symbol and derives features (MA20, returns, volatility) |
-| **AI advisor** | Streaming chat that answers questions using your actual portfolio data |
+| **AI agent** | Streaming chat that answers questions using your actual portfolio data |
 | **Accounts** | Email/password auth, password reset by email, English / 中文 UI |
 
 ---
@@ -140,7 +140,7 @@ Details: [`docs/product/roadmap.md`](docs/product/roadmap.md)
 
 ## Disclaimer
 
-Assetra provides **portfolio tracking and analytics**, not investment advice, brokerage, or tax services. AI advisor output is for reference only. Users are responsible for their own financial decisions.
+Assetra provides **portfolio tracking and analytics**, not investment advice, brokerage, or tax services. AI agent output is for reference only. Users are responsible for their own financial decisions.
 
 ---
 
