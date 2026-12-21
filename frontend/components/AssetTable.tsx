@@ -12,8 +12,6 @@ type AssetTableProps = {
   assets: Asset[];
   groups: AssetGroup[];
   quotes: QuoteMap;
-  importDisabled?: boolean;
-  onImported?: () => Promise<void> | void;
   onDeleteAsset: (assetId: string) => Promise<void>;
   onUpdateAsset: (asset: Asset) => Promise<void>;
   onAddAsset: (asset: NewAsset) => Promise<void>;
@@ -145,8 +143,6 @@ export default function AssetTable({
   assets,
   groups,
   quotes,
-  importDisabled = false,
-  onImported,
   onDeleteAsset,
   onUpdateAsset,
   onAddAsset,
@@ -440,8 +436,6 @@ export default function AssetTable({
           />
           <AddAssetMenu
             onAddAsset={onAddAsset}
-            importDisabled={importDisabled}
-            onImported={onImported}
           />
         </div>
       </div>
