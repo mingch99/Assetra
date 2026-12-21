@@ -2,26 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import AssetForm from "@/components/AssetForm";
-import BrokerImportControls from "@/components/BrokerImportControls";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import type { NewAsset } from "@/types/asset";
 
 type AddAssetMenuProps = {
   onAddAsset: (asset: NewAsset) => Promise<void>;
-  importDisabled?: boolean;
-  onImported?: () => Promise<void> | void;
 };
 
 export default function AddAssetMenu({
   onAddAsset,
-  importDisabled = false,
-  onImported,
 }: AddAssetMenuProps) {
   const { t } = useI18n();
   const rootRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
-  const [importRequestId, setImportRequestId] = useState(0);
 
   useEffect(() => {
     if (!menuOpen && !formOpen) return;
@@ -41,12 +35,6 @@ export default function AddAssetMenu({
   function openAddForm() {
     setMenuOpen(false);
     setFormOpen(true);
-  }
-
-  function startBankImport() {
-    setMenuOpen(false);
-    setFormOpen(false);
-    setImportRequestId((prev) => prev + 1);
   }
 
   return (
@@ -77,16 +65,6 @@ export default function AddAssetMenu({
           >
             {t("addNewAsset")}
           </button>
-          {onImported && (
-            <button
-              type="button"
-              disabled={importDisabled}
-              onClick={startBankImport}
-              className="block w-full border-t border-[var(--border)] px-4 py-3 text-left text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface-2)] hover:text-[var(--accent)] disabled:opacity-50"
-            >
-              {t("brokerImportCta")}
-            </button>
-          )}
         </div>
       )}
 
@@ -99,15 +77,6 @@ export default function AddAssetMenu({
             onOpenChange={setFormOpen}
           />
         </div>
-      )}
-
-      {onImported && (
-        <BrokerImportControls
-          disabled={importDisabled}
-          onImported={onImported}
-          showTrigger={false}
-          importRequestId={importRequestId}
-        />
       )}
     </div>
   );

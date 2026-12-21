@@ -11,7 +11,6 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { AgentChatWidget } from "@/ai-agent";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import type { Asset, AssetGroup, NewAsset } from "@/types/asset";
-import { computeTotalCash } from "@/lib/broker/cash";
 import {
   createAsset,
   deleteAsset,
@@ -46,8 +45,6 @@ function normalizeAsset(asset: Asset): Asset {
   return {
     ...asset,
     source: asset.source ?? "MANUAL",
-    externalId: asset.externalId ?? null,
-    connectionId: asset.connectionId ?? null,
   };
 }
 
@@ -171,21 +168,7 @@ export default function DashboardPage() {
     () => applyQuotesToAssets(assets, quotes),
     [assets, quotes]
   );
-  const totalCash = useMemo(
-    () => computeTotalCash(cashAmount, assetsWithPrices),
-    [assetsWithPrices, cashAmount]
-  );
-
-  const reloadHoldings = useCallback(async () => {
-    const [assetsData, quotesData] = await Promise.all([
-      fetchAssets(),
-      fetchQuotes().catch(() => ({} as QuoteMap)),
-    ]);
-    setAssets(assetsData.map(normalizeAsset));
-    setQuotes(quotesData);
-    setQuotesUpdatedAt(new Date());
-    await refreshRiskMetrics();
-  }, [refreshRiskMetrics]);
+  const totalCash = Math.max(0, cashAmount);
 
   useEffect(() => {
     if (!isPortfolioLoaded) return;
@@ -409,8 +392,6 @@ export default function DashboardPage() {
           assets={assetsWithPrices}
           groups={groups}
           quotes={quotes}
-          importDisabled={isLoading}
-          onImported={reloadHoldings}
           onDeleteAsset={handleDeleteAsset}
           onUpdateAsset={handleUpdateAsset}
           onAddAsset={handleAddAsset}

@@ -60,32 +60,6 @@ export const en = {
   etfs: "ETFs",
   crypto: "Crypto",
 
-  // Broker import
-  brokerImportTitle: "Import from broker / bank",
-  brokerImportSubtitle:
-    "Connect with Plaid to one-click import US stocks, ETFs, crypto, and account cash.",
-  brokerImportCta: "Import from Bank",
-  brokerImportWorking: "Connecting...",
-  brokerImportSuccess: "Imported {count} holdings from {name}.",
-  brokerImportFailed: "Failed to import assets.",
-  brokerAccount: "Broker account",
-  brokerSyncNow: "Sync now",
-  brokerSyncSuccess: "Synced {count} holdings.",
-  brokerSyncFailed: "Sync failed.",
-  brokerDisconnect: "Disconnect",
-  brokerDisconnectConfirm:
-    "Disconnect this account and remove its synced holdings?",
-  brokerDisconnectSuccess: "Account disconnected.",
-  brokerDisconnectFailed: "Failed to disconnect account.",
-  brokerLastSynced: "Last synced {time}",
-  brokerNeverSynced: "Not synced yet",
-  manualCash: "Manual cash",
-  totalCashBreakdown: "Total cash ${total} (manual ${manual} + account ${synced})",
-  syncedBadge: "Synced",
-  syncedReadOnly: "Synced",
-  syncedAssetReadOnly:
-    "Synced holdings are read-only. Disconnect the broker to remove them.",
-
   // Allocation
   allocationTitle: "Allocation",
   allAssets: "All Assets",

@@ -12,8 +12,6 @@ type AssetTableProps = {
   assets: Asset[];
   groups: AssetGroup[];
   quotes: QuoteMap;
-  importDisabled?: boolean;
-  onImported?: () => Promise<void> | void;
   onDeleteAsset: (assetId: string) => Promise<void>;
   onUpdateAsset: (asset: Asset) => Promise<void>;
   onAddAsset: (asset: NewAsset) => Promise<void>;
@@ -145,8 +143,6 @@ export default function AssetTable({
   assets,
   groups,
   quotes,
-  importDisabled = false,
-  onImported,
   onDeleteAsset,
   onUpdateAsset,
   onAddAsset,
@@ -262,7 +258,6 @@ export default function AssetTable({
   }
 
   function startEditing(asset: Asset) {
-    if (asset.source === "SYNCED") return;
     setEditingAssetId(asset.id);
     setOpenMenuAssetId(null);
     setEditError("");
@@ -307,10 +302,6 @@ export default function AssetTable({
   }
 
   async function changeGroup(asset: Asset, groupId: string) {
-    if (asset.source === "SYNCED") {
-      setEditError(t("syncedAssetReadOnly"));
-      return;
-    }
     const nextGroupId = groupId === "" ? null : groupId;
     const nextGroup =
       nextGroupId === null
@@ -332,11 +323,6 @@ export default function AssetTable({
   }
 
   async function confirmDelete(asset: Asset) {
-    if (asset.source === "SYNCED") {
-      setEditError(t("syncedAssetReadOnly"));
-      setOpenMenuAssetId(null);
-      return;
-    }
     setOpenMenuAssetId(null);
     const confirmed = window.confirm(
       t("deleteAssetConfirm", { symbol: asset.symbol, name: asset.name })
@@ -440,8 +426,6 @@ export default function AssetTable({
           />
           <AddAssetMenu
             onAddAsset={onAddAsset}
-            importDisabled={importDisabled}
-            onImported={onImported}
           />
         </div>
       </div>
@@ -509,11 +493,6 @@ export default function AssetTable({
                     <div className="text-xs text-[var(--muted)]">
                       {asset.name}
                     </div>
-                    {asset.source === "SYNCED" && (
-                      <span className="mt-1 inline-block rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
-                        {t("syncedBadge")}
-                      </span>
-                    )}
                     {isEditing && (
                       <div className="mt-2 flex gap-2">
                         <button
@@ -534,11 +513,6 @@ export default function AssetTable({
                     )}
                   </td>
                   <td className="py-4">
-                    {asset.source === "SYNCED" ? (
-                      <span className="text-sm text-[var(--muted)]">
-                        {getGroupLabel(asset, groups, ungroupedLabel)}
-                      </span>
-                    ) : (
                     <select
                       className="max-w-[10rem] rounded border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 text-sm text-[var(--foreground)]"
                       value={asset.groupId ?? ""}
@@ -551,7 +525,6 @@ export default function AssetTable({
                         </option>
                       ))}
                     </select>
-                    )}
                   </td>
                   <td className="py-4">
                     {isEditing ? (
@@ -659,11 +632,6 @@ export default function AssetTable({
                     )}
                   </td>
                   <td className="py-4 text-right">
-                    {asset.source === "SYNCED" ? (
-                      <span className="text-xs text-[var(--muted)] opacity-60">
-                        {t("syncedReadOnly")}
-                      </span>
-                    ) : (
                     <div className="relative" data-asset-menu>
                       <button
                         type="button"
@@ -695,7 +663,6 @@ export default function AssetTable({
                         </div>
                       )}
                     </div>
-                    )}
                   </td>
                 </tr>
               );

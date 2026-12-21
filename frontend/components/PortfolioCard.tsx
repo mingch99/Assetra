@@ -3,7 +3,6 @@ import {
   computeLiquidNonLiquid,
   sumAssetMarketValue,
 } from "@/lib/asset-categories";
-import { computeTotalCash } from "@/lib/broker/cash";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import type { Asset } from "@/types/asset";
 import type { QuoteMap } from "@/lib/api/quotes";
@@ -194,7 +193,7 @@ export default function PortfolioCard({
     cashAmount,
     realEstateAmount,
   });
-  const totalCash = computeTotalCash(cashAmount, pricedAssets);
+  const totalCash = Math.max(0, cashAmount);
 
   const costAssets = pricedAssets.filter(
     (asset) => asset.type !== "Crypto" && asset.type !== "Cash"
