@@ -13,7 +13,7 @@ Assetra is a personal finance dashboard that records your assets (stocks, ETFs, 
 
 | Feature | Description |
 |---------|-------------|
-| **Holdings** | Add stocks, ETFs and crypto manually (with symbol search), or import them from a broker via Plaid |
+| **Holdings** | Add stocks, ETFs and crypto manually (with symbol search) |
 | **Balance sheet** | Where you can see your total assets |
 | **Live valuation** | Quotes from Finnhub (US equities) and CoinGecko (crypto), USD-denominated |
 | **Charts** | Allocation breakdown by type, group and crypto bucket |
@@ -33,9 +33,9 @@ Assetra is a personal finance dashboard that records your assets (stocks, ETFs, 
             │  Dashboard · API routes · AI  │
             └──────┬───────────────┬────────┘
                    │               │
-          live quotes, import   prompt + portfolio context
+          live quotes           prompt + portfolio context
                    │               │
-     Finnhub · CoinGecko · Plaid   OpenAI
+     Finnhub · CoinGecko           OpenAI
                    │
             ┌──────▼────────────────────────┐
             │  PostgreSQL (Neon)            │
@@ -62,7 +62,7 @@ Details: [`docs/architecture/system-design.md`](docs/architecture/system-design.
 | **App & API** | Next.js 16 (App Router, route handlers) · React 19 · TypeScript · Tailwind CSS 4 |
 | **Database** | PostgreSQL (Neon) · Prisma 6 |
 | **Market data ETL** | Python 3.12 · pandas · yfinance · psycopg |
-| **External services** | Finnhub · CoinGecko · Plaid · OpenAI · Resend |
+| **External services** | Finnhub · CoinGecko · OpenAI · Resend |
 | **CI / scheduling** | GitHub Actions (pytest CI, daily price sync cron) |
 | **Hosting** | Vercel |
 
@@ -113,7 +113,8 @@ Environment variables, the market data pipeline, and Vercel deployment: [`docs/s
 | Status | Item |
 |--------|------|
 | Done | Auth, holdings, balance sheet, groups, EN/ZH |
-| Done | Live quotes, Plaid import, allocation and value charts |
+| Done | Live quotes, allocation and value charts |
+| Removed | Plaid broker import; CSV import planned instead ([ADR 0001](docs/decisions/0001-replace-plaid-with-csv-import.md)) |
 | Done | Daily market data ETL + features + CI |
 | Done | Risk snapshot, AI advisor |
 | Next | Give the AI advisor the stored market history (returns, volatility, trends) |

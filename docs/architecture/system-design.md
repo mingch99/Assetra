@@ -16,17 +16,17 @@ How Assetra's MVP is put together.
 ┌───────────────────────────────▼──────────────────────────────┐
 │ Next.js route handlers (frontend/app/api/*)                  │
 │  auth · assets · groups · portfolio · quotes · symbols       │
-│  broker (Plaid) · ai-agent/chat                              │
+│  ai-agent/chat                                               │
 │                 │                                            │
 │                 ▼                                            │
 │ Domain logic (frontend/lib/*)                                │
-│  stores · prices · market · broker · portfolio-history       │
+│  stores · prices · market · portfolio-history                │
 └──────┬─────────────────────┬─────────────────────┬───────────┘
        │ Prisma              │ HTTP                │ HTTP (stream)
        ▼                     ▼                     ▼
 ┌──────────────┐   ┌───────────────────────┐   ┌──────────┐
 │ PostgreSQL   │   │ Finnhub · CoinGecko   │   │ OpenAI   │
-│ (Neon)       │   │ Plaid · Resend        │   └──────────┘
+│ (Neon)       │   │ Resend                │   └──────────┘
 └──────▲───────┘   └───────────────────────┘
        │ psycopg
 ┌──────┴────────────────────────────┐
@@ -43,7 +43,7 @@ There is no separate backend service: the Next.js route handlers are the API.
 
 ### 1. Recording a financial position
 
-1. User adds a holding (`POST /api/assets`) or imports from Plaid (`/api/broker/*`).
+1. User adds a holding (`POST /api/assets`).
 2. `lib/assets-store` writes the `Asset` row.
 3. For market types (Stock / ETF / Crypto), `scheduleEnsureSymbolHistory` runs in the background: if the symbol has less than ~1 year of bars, it backfills daily closes from Finnhub / CoinGecko and recomputes `MarketFeature`.
 4. Cash, debt and real estate are fields on `User`, edited through `PUT /api/portfolio`.
@@ -81,10 +81,8 @@ Market tables are **shared across users** — one row per symbol per day.
 Full schema: [`frontend/prisma/schema.prisma`](../../frontend/prisma/schema.prisma) · overview: [`frontend/prisma/README.md`](../../frontend/prisma/README.md)
 
 ```text
-User ─┬─< Asset >─┬─ AssetGroup
-      │           └─ BrokerConnection
+User ─┬─< Asset >── AssetGroup
       ├─< AssetGroup
-      ├─< BrokerConnection
       ├─< Session
       ├─< PasswordResetToken
       └─< UserActivity

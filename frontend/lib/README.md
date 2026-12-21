@@ -19,7 +19,6 @@ Domain logic for the app. Server-side modules are imported by route handlers in 
 | `portfolio-history.ts` | Server | Rebuilds portfolio value over a range from current holdings × historical closes |
 | `prices/` | Server | Quotes and history from external APIs |
 | `market/` | Server | Stored market data: features, backfill, risk |
-| `broker/` | Server | Plaid integration |
 | `integrations/ai-agent/` | Server | Loads portfolio context for the AI agent |
 | `api/` | Client | Typed `fetch` wrappers for every API route |
 | `i18n/` | Client | `LanguageProvider`, `en` / `zh` message tables |
@@ -43,12 +42,3 @@ Domain logic for the app. Server-side modules are imported by route handlers in 
 | `features.ts` | `computeMarketFeatures` — MA20, returns, annualized volatility. **Must match** `mle/scripts/compute_market_features.py` |
 | `symbol-lifecycle.ts` | `scheduleEnsureSymbolHistory`: backfill ~1y closes when a symbol has < 200 bars or < 300 days span, then recompute features. `maybePurgeSymbolMarketData`: delete market rows once no `Asset` references the symbol |
 | `portfolio-risk.ts` | `computePortfolioRisk` — value-weighted average of each holding's latest `MarketFeature`; reports `coveredWeight` and `missingSymbols` |
-
-## broker/
-
-| File | Role |
-|------|------|
-| `plaid-client.ts` | Plaid API client, link token, token exchange, holdings fetch |
-| `sync-holdings.ts` | `syncBrokerConnection` — upserts `SYNCED` assets by `externalId`, removes sold positions, triggers backfill / purge |
-| `token-crypto.ts` | Encrypt / decrypt Plaid access tokens with `BROKER_TOKEN_ENCRYPTION_KEY` |
-| `cash.ts` | Combine manual cash with broker-synced cash positions |
