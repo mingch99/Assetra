@@ -65,8 +65,7 @@ export async function PUT(request: Request, context: RouteContext) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to update asset.";
-    const status = message.includes("Synced") ? 403 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -88,7 +87,6 @@ export async function DELETE(_request: Request, context: RouteContext) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to delete asset.";
-    const status = message.includes("Synced") ? 403 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -45,8 +45,6 @@ function normalizeAsset(asset: Asset): Asset {
   return {
     ...asset,
     source: asset.source ?? "MANUAL",
-    externalId: asset.externalId ?? null,
-    connectionId: asset.connectionId ?? null,
   };
 }
 

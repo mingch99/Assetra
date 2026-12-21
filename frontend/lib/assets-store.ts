@@ -131,9 +131,6 @@ export async function createAsset(input: NewAsset, userId: string) {
       currentPrice: input.currentPrice,
       groupId: input.groupId ?? null,
       userId,
-      source: input.source ?? "MANUAL",
-      externalId: input.externalId ?? null,
-      connectionId: input.connectionId ?? null,
     },
     include: assetInclude,
   });
@@ -149,10 +146,6 @@ export async function updateAsset(
 ) {
   const existing = await getAssetById(id, userId);
   if (!existing) return null;
-
-  if (existing.source === "SYNCED") {
-    throw new Error("Synced assets cannot be edited manually.");
-  }
 
   const nextGroupId =
     input.groupId === undefined ? existing.groupId : input.groupId;
@@ -176,14 +169,9 @@ export async function updateAsset(
 export async function deleteAsset(id: string, userId: string) {
   const existing = await getAssetById(id, userId);
   if (!existing) return false;
-  if (existing.source === "SYNCED") {
-    throw new Error(
-      "Synced assets cannot be deleted individually. Disconnect the broker account instead."
-    );
-  }
 
   const result = await prisma.asset.deleteMany({
-    where: { id, userId, source: "MANUAL" },
+    where: { id, userId },
   });
   if (result.count > 0) {
     await maybePurgeSymbolMarketData(existing.symbol);
