@@ -39,7 +39,7 @@ frontend/
 | Route | Contents |
 |-------|----------|
 | `/` | Login / register |
-| `/dashboard` | `PortfolioCard` (totals, cash / debt / real estate), `ReturnVolatilityCard`, `AllocationChart`, `AssetTable` (holdings, groups, broker import), `AgentChatWidget` |
+| `/dashboard` | `PortfolioCard` (totals, cash / debt / real estate), `ReturnVolatilityCard`, `AllocationChart`, `AssetTable` (holdings, groups), `AgentChatWidget` |
 | `/forgot-password`, `/reset-password` | Password reset flow |
 
 ---
@@ -52,7 +52,7 @@ frontend/
 | `AllocationChart` | Allocation by type, group or crypto bucket |
 | `ReturnVolatilityCard` | Portfolio return / volatility from stored market features |
 | `AssetTable` | Holdings list with live prices and P&L; hosts `AddAssetMenu` and `GroupManager` |
-| `AddAssetMenu` | Entry point for `AssetForm` (manual add with symbol search) and `BrokerImportControls` (Plaid) |
+| `AddAssetMenu` | Entry point for `AssetForm` (manual add with symbol search) |
 | `GroupManager` | Create, rename, delete groups |
 | `PortfolioValueChart` | Value over time for 7d / 30d / 90d / YTD / 1Y — **not rendered anywhere yet** |
 | `UserMenu` | Profile, password change, account deletion, logout |
@@ -62,7 +62,7 @@ frontend/
 
 ## API routes
 
-All routes except auth entry points and the Plaid webhook require a session cookie and return `{ data }` or `{ error }`.
+All routes except auth entry points require a session cookie and return `{ data }` or `{ error }`.
 
 | Route | Methods | Purpose |
 |-------|---------|---------|
@@ -77,10 +77,6 @@ All routes except auth entry points and the Plaid webhook require a session cook
 | `/api/portfolio/risk` | GET | Weighted return / volatility from `MarketFeature` |
 | `/api/quotes` | GET | Live quotes for the user's holdings |
 | `/api/symbols/search?q=` | GET | US stock / ETF (Finnhub) and supported crypto search |
-| `/api/broker/link/token` · `link/exchange` | POST | Plaid Link flow |
-| `/api/broker/connections`, `connections/[id]` | GET, DELETE | List / disconnect brokers |
-| `/api/broker/sync` | POST | Re-sync broker holdings |
-| `/api/broker/webhook` | POST | Plaid webhook (no session) |
 | `/api/ai-agent/chat` | POST | Streaming AI advisor reply |
 
 ---

@@ -46,12 +46,8 @@ Defined in [`frontend/.env.example`](../frontend/.env.example). The ETL also rea
 | `AI_AGENT_MODEL` | No | Overrides default model (`gpt-4o-mini`) |
 | `RESEND_API_KEY` | No | Sends reset emails; without it the link is logged to the server console |
 | `RESEND_FROM_EMAIL` | No | Sender address for reset emails |
-| `PLAID_CLIENT_ID` / `PLAID_SECRET` | For broker import | Plaid credentials |
-| `PLAID_ENV` | For broker import | `sandbox` or `production` |
-| `PLAID_WEBHOOK_URL` | No | Points Plaid at `/api/broker/webhook` for auto-sync |
-| `BROKER_TOKEN_ENCRYPTION_KEY` | For broker import | Long random secret; encrypts Plaid access tokens at rest |
 
-Features whose keys are missing degrade gracefully (e.g. no quotes, Plaid button reports "not configured").
+Features whose keys are missing degrade gracefully (e.g. no quotes without `FINNHUB_API_KEY`).
 
 ---
 
