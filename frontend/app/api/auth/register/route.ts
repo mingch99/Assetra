@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { createSession } from "@/lib/auth-session";
 import { trackUserActivity } from "@/lib/activity";
 
+// 型別：前端送來的資料「可能」長什麼樣
 type RegisterPayload = {
   email?: unknown;
   password?: unknown;
@@ -12,6 +13,7 @@ type RegisterPayload = {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
+  // Step 1：解析 request body
   let body: RegisterPayload;
   try {
     body = (await request.json()) as RegisterPayload;
@@ -19,10 +21,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  const email =
-    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  // Step 2：取值＋正規化
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
 
+  // Step 3：驗證輸入
   if (!email || !password) {
     return NextResponse.json(
       { error: "請輸入信箱與密碼。" },
@@ -44,6 +47,7 @@ export async function POST(request: Request) {
     );
   }
 
+  // Step 4：檢查 email 是否已被註冊
   const existing = await prisma.user.findUnique({
     where: { email },
   });
@@ -54,17 +58,22 @@ export async function POST(request: Request) {
     );
   }
 
+  // Step 5：雜湊密碼
   const passwordHash = await hash(password, 10);
+  
+  // Step 6：寫入 DB
   const user = await prisma.user.create({
     data: {
       email,
-      passwordHash,
+      passwordHash, // 只存 hash，永遠不存明文密碼
     },
   });
 
-  await createSession(user.id);
-  await trackUserActivity(user.id, "REGISTER");
+  // Step 7：註冊完直接登入
+  await createSession(user.id); // 發房卡：產生 token → 存 Session 表 → 設 httpOnly cookie
+  await trackUserActivity(user.id, "REGISTER"); // 記錄事件，之後可以算註冊數、留存率
 
+  // Step 8：回傳最少必要資料
   return NextResponse.json({
     data: {
       id: user.id,

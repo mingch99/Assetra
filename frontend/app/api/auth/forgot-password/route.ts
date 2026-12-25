@@ -33,15 +33,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  const email =
-    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   if (!email) {
     return NextResponse.json({ error: "請輸入信箱。" }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
-
   // 信箱不存在時，仍回一致成功訊息（不洩漏帳號是否存在）。
   if (!user) {
     return NextResponse.json({ data: { message: GENERIC_MESSAGE } });
