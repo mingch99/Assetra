@@ -12,6 +12,7 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+// GET /api/assets/[id]：讀一筆持股
 export async function GET(_request: Request, context: RouteContext) {
   const user = await getCurrentUser();
   if (!user) {
@@ -24,10 +25,10 @@ export async function GET(_request: Request, context: RouteContext) {
   if (!asset) {
     return NextResponse.json({ error: "Asset not found." }, { status: 404 });
   }
-
   return NextResponse.json({ data: asset });
 }
 
+// PUT /api/assets/[id]：更新一筆持股
 export async function PUT(request: Request, context: RouteContext) {
   const user = await getCurrentUser();
   if (!user) {
@@ -69,6 +70,7 @@ export async function PUT(request: Request, context: RouteContext) {
   }
 }
 
+// DELETE /api/assets/[id]：刪除一筆持股
 export async function DELETE(_request: Request, context: RouteContext) {
   const user = await getCurrentUser();
   if (!user) {
