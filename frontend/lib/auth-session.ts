@@ -8,6 +8,7 @@ const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // Session 的有效期限 = 100
 export async function createSession(userId: string) {
   // Step 1: 生成唯一的 Session Token (房卡)
   const token = crypto.randomUUID();
+
   // Step 2: 設定 Session 的過期時間 (目前時間 + Session 的有效期限(7天))
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
@@ -25,6 +26,7 @@ export async function createSession(userId: string) {
   cookieStore.set(
     SESSION_COOKIE,     // 設定 Cookie 的名稱
     token,              // 設定 Cookie 的值 (Session Token)
+    
     // 網路安全設定
     {
       httpOnly: true,
@@ -36,12 +38,13 @@ export async function createSession(userId: string) {
   );
 }
 
-
-
 // 取得目前登入的使用者
 export async function getCurrentUser() {
-  const cookieStore = await cookies(); // Step 1: 取得瀏覽器送來的 Cookie
-  const token = cookieStore.get(SESSION_COOKIE)?.value; // Step 2: 從 Cookie 中取出 Session Token (房卡)，Server (櫃檯) 會利用這個 Token 找到目前登入的使用者 (User)
+  // Step 1: 取得瀏覽器送來的 Cookie
+  const cookieStore = await cookies(); 
+
+  // Step 2: 從 Cookie 中取出 Session Token (房卡)，Server (櫃檯) 會利用這個 Token 找到目前登入的使用者 (User)
+  const token = cookieStore.get(SESSION_COOKIE)?.value; 
   if (!token) return null;
 
   // Step 3: 利用 Session Token 查詢 Session Table，取得 Session 資料 (user)
@@ -66,8 +69,6 @@ export async function getCurrentUser() {
   return session.user;
 }
 
-
-
 // 登出目前裝置
 export async function clearSession() {
   const cookieStore = await cookies();
@@ -81,8 +82,6 @@ export async function clearSession() {
 
   cookieStore.delete(SESSION_COOKIE);
 }
-
-
 
 // 登出目前使用者的其他裝置，只保留目前裝置
 export async function clearOtherSessions(userId: string) {
