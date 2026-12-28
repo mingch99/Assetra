@@ -2,7 +2,7 @@
 
 How Assetra calculates each portfolio metric. The dashboard, the AI agent and the tests must all follow this page. If the code and this page disagree, one of them is a bug.
 
-Status: the definitions are agreed, the code is not written yet. The health score is added to this page separately.
+Status: the definitions are agreed, the code is not written yet.
 
 These metrics describe a portfolio. They are not a forecast or advice.
 
@@ -109,6 +109,50 @@ This differs from the volatility on the current risk card, which averages the vo
 
 ---
 
+## Health score
+
+One number from 0 to 100 that sums up how risky the portfolio is. Higher means less risk by the four measures below. It says nothing about future returns, and it is not a recommendation to buy or sell.
+
+### Parts
+
+| Part | Share of the score | 100 points | 0 points |
+|------|--------------------|------------|----------|
+| Largest stock | 35% | 10% or less | 50% or more |
+| Volatility | 25% | 15% or less | 45% or more |
+| Largest industry | 20% | 25% or less | 75% or more |
+| Maximum drawdown | 20% | a drop of 10% or less | a drop of 50% or more |
+
+"Largest industry" is the highest industry exposure, not counting the "ETF" and "Unknown" groups.
+
+### Formula
+
+1. Points for a part = `(zero − value) ÷ (zero − full) × 100`, limited to 0–100. `full` and `zero` are the limits in the table. For drawdown, use the size of the drop (18%, not −18%).
+2. Score = sum of (share × points). Only the final score is rounded, to a whole number (42.5 becomes 43).
+3. **Biggest risk source** = the part that costs the most points: share × (100 − points). If two are equal, the one higher in the table wins. A score with no points lost has no risk source.
+
+### Missing data
+
+There is no score unless all four parts have a value. The parts that do have one are still shown. A score from three parts would look complete when it isn't.
+
+- Volatility and drawdown follow the 80% rule under [Missing data](#missing-data).
+- The industry part is empty when "Unknown" is more than 20% of total value.
+- A portfolio of only ETFs has a largest stock and a largest industry of 0%, so both parts get 100 points.
+
+### Why it is built this way
+
+- **Largest stock counts most.** It describes the portfolio as it is today, and the user can understand and change it. Volatility and drawdown only describe the past year.
+- **Sharpe is left out.** It rewards past gains, so a portfolio would look healthier just because it went up.
+- **Beta is shown but not scored.** It often rises together with volatility, and scoring both would count one risk twice.
+- **Fixed limits, not a comparison with other users.** The same portfolio always gets the same score, and it can be checked by hand.
+
+### Limits
+
+- The shares and limits are a product judgment, not an industry standard.
+- When the whole market is volatile, every score drops, even if the user changed nothing.
+- A single-industry ETF gets full points for the largest stock and the largest industry. Only volatility and drawdown reflect its risk.
+
+---
+
 ## Worked example
 
 The unit tests use these numbers. Four returns are far too few for real use, so the yearly figures look extreme.
@@ -136,3 +180,11 @@ Concentration, for 10,000 in total: 3,000 in stock A, 2,000 in stock B, 1,000 in
 | Largest stock | 3,000 ÷ 10,000 | 30% |
 | Top 5 stocks | 30% + 20% + 10% | 60% |
 | HHI | 0.3² + 0.2² + 0.1² | 0.14 |
+
+Health score, for three made-up portfolios:
+
+| Portfolio | Largest stock | Volatility | Largest industry | Drawdown | Points, in the order of the parts table | Score | Biggest risk source |
+|-----------|---------------|------------|------------------|----------|------------------------------------------|-------|---------------------|
+| Broad ETFs only | 0% | 17% | 0% | 10% | 100, 93.3, 100, 100 | 98 | Volatility |
+| Mostly technology stocks | 30% | 30% | 80% | 25% | 50, 50, 0, 62.5 | 43 | Largest industry |
+| One stock | 100% | 45% | 100% | 35% | 0, 0, 0, 37.5 | 8 | Largest stock |
