@@ -144,19 +144,11 @@ export default function PortfolioCard({
 
   const totalAssets = sumAssetMarketValue(pricedAssets);
 
-  const costAssets = pricedAssets.filter((asset) => asset.type !== "Crypto");
-  const totalCost = costAssets.reduce(
+  const totalCost = pricedAssets.reduce(
     (sum, asset) => sum + asset.avgCost * asset.quantity,
     0
   );
-  const costMarketValue = costAssets.reduce(
-    (sum, asset) =>
-      sum +
-      (asset.currentPrice > 0 ? asset.currentPrice : asset.avgCost) *
-        asset.quantity,
-    0
-  );
-  const unrealizedPnL = costMarketValue - totalCost;
+  const unrealizedPnL = totalAssets - totalCost;
   const unrealizedReturnPct =
     totalCost === 0 ? 0 : (unrealizedPnL / totalCost) * 100;
 
@@ -171,7 +163,6 @@ export default function PortfolioCard({
 
   const stockValue = sumAssetMarketValue(pricedAssets, "Stock");
   const etfValue = sumAssetMarketValue(pricedAssets, "ETF");
-  const cryptoValue = sumAssetMarketValue(pricedAssets, "Crypto");
   const pct = (amount: number) =>
     totalAssets === 0 ? 0 : (amount / totalAssets) * 100;
 
@@ -253,12 +244,6 @@ export default function PortfolioCard({
                 percentage: pct(etfValue),
                 colorClassName: "bg-yellow-400",
                 amount: etfValue,
-              },
-              {
-                label: t("crypto"),
-                percentage: pct(cryptoValue),
-                colorClassName: "bg-yellow-500",
-                amount: cryptoValue,
               },
             ]}
           />

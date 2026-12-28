@@ -1,11 +1,9 @@
 import { listAssets } from "@/lib/assets-store";
 import {
   alignSeriesToDates,
-  getCryptoDailyCloses,
   getRangeWindow,
   getUsDailyCloses,
 } from "@/lib/prices/history";
-import { getCoinGeckoIdBySymbol } from "@/lib/prices/coingecko";
 import type { HistoryRange } from "@/types/asset";
 
 export type HistoryPoint = {
@@ -39,7 +37,7 @@ export async function buildPortfolioHistory(
 ): Promise<PortfolioHistoryResult> {
   const assets = await listAssets(userId);
 
-  const { fromMs, toMs, days } = getRangeWindow(range);
+  const { fromMs, toMs } = getRangeWindow(range);
   const dates = enumerateDates(fromMs, toMs);
 
   if (assets.length === 0) {
@@ -55,16 +53,6 @@ export async function buildPortfolioHistory(
     assets.map(async (asset) => {
       const symbol = asset.symbol.trim().toUpperCase();
       try {
-        if (asset.type === "Crypto") {
-          const coinId = getCoinGeckoIdBySymbol(symbol);
-          if (!coinId) {
-            warnings.push(`${symbol}: historical quotes not supported`);
-            return { asset, closes: null as (number | null)[] | null };
-          }
-          const series = await getCryptoDailyCloses(coinId, days + 1);
-          return { asset, closes: alignSeriesToDates(dates, series) };
-        }
-
         const series = await getUsDailyCloses(symbol, fromMs, toMs);
         return { asset, closes: alignSeriesToDates(dates, series) };
       } catch {

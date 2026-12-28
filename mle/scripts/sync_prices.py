@@ -17,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from price_db import (  # noqa: E402
     require_database_url,
-    yahoo_ticker_for,
     fetch_daily_rows,
     upsert_rows,
     load_portfolio_symbols,
@@ -25,21 +24,21 @@ from price_db import (  # noqa: E402
 
 
 # Resolve symbols from CLI or portfolio.
-def resolve_targets(symbols_arg: str | None) -> list[tuple[str, str | None]]:
-    """Return list of (store_symbol, asset_type)."""
+def resolve_targets(symbols_arg: str | None) -> list[str]:
+    """Return the symbols to sync."""
     if symbols_arg:
         # split(",") 用於將字串分割成列表，if s.strip() 用於去除空格
-        return [(s.strip().upper(), None) for s in symbols_arg.split(",") if s.strip()]
+        return [s.strip().upper() for s in symbols_arg.split(",") if s.strip()]
 
-    rows = load_portfolio_symbols()
-    if not rows:
+    symbols = load_portfolio_symbols()
+    if not symbols:
         print(
-            "No Stock/ETF/Crypto symbols found in Asset. "
+            "No Stock/ETF symbols found in Asset. "
             "Add holdings in the dashboard, or pass --symbols TSLA,AAPL.",
             file=sys.stderr,  # file=sys.stderr 用於將錯誤訊息寫入 stderr
         )
         sys.exit(1)  # sys.exit(1) 用於退出程式，並返回 1 表示程式執行失敗
-    return [(symbol, asset_type) for symbol, asset_type in rows]
+    return symbols
 
 
 def main() -> None:
@@ -89,23 +88,22 @@ def main() -> None:
     total_rows = 0
 
     # 遍歷所有Symbol，並取得Daily Market Price並存到DailyMarketPrice Table [ETL Pipeline]
-    for store_symbol, asset_type in targets:
-        yahoo_symbol = yahoo_ticker_for(store_symbol, asset_type)
+    for symbol in targets:
         try:
-            rows = fetch_daily_rows(yahoo_symbol, args.period)
+            rows = fetch_daily_rows(symbol, args.period)
             if not rows:
-                print(f"  SKIP {store_symbol} (yahoo={yahoo_symbol}): no data")
+                print(f"  SKIP {symbol}: no data")
                 failed += 1
                 continue
-            count = upsert_rows(store_symbol, rows, database_url=database_url)
+            count = upsert_rows(symbol, rows, database_url=database_url)
             print(
-                f"  OK   {store_symbol} (yahoo={yahoo_symbol}): upserted {count} row(s)"
+                f"  OK   {symbol}: upserted {count} row(s)"
             )
             ok += 1
             total_rows += count
         except Exception as exc:  # noqa: BLE001 — keep sync going per symbol
             print(
-                f"  FAIL {store_symbol} (yahoo={yahoo_symbol}): {exc}", file=sys.stderr)
+                f"  FAIL {symbol}: {exc}", file=sys.stderr)
             failed += 1
         if args.sleep > 0:
             time.sleep(args.sleep)

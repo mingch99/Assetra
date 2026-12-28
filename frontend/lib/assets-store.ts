@@ -16,7 +16,7 @@ type AssetUpdateInput = {
 };
 
 function isManualCreatableType(value: unknown): value is AssetType {
-  return value === "Stock" || value === "ETF" || value === "Crypto";
+  return value === "Stock" || value === "ETF";
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -57,7 +57,7 @@ function validateAssetPayload(payload: unknown): {
   if (!name) return { ok: false, message: "name is required." };
   if (!symbol) return { ok: false, message: "symbol is required." };
   if (!isManualCreatableType(type)) {
-    return { ok: false, message: "type must be Stock, ETF, or Crypto." };
+    return { ok: false, message: "type must be Stock or ETF." };
   }
   if (!isFiniteNumber(quantity) || quantity <= 0) {
     return { ok: false, message: "quantity must be a number greater than 0." };
@@ -135,7 +135,7 @@ export async function createAsset(input: NewAsset, userId: string) {
     include: assetInclude,
   });
 
-  scheduleEnsureSymbolHistory(created.symbol, created.type);
+  scheduleEnsureSymbolHistory(created.symbol);
   return created;
 }
 

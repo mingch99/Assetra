@@ -149,8 +149,7 @@ export default function AssetForm({
     setError("");
 
     const quantity = Number(formData.quantity);
-    const isCrypto = formData.type === "Crypto";
-    const avgCost = isCrypto ? 0 : Number(formData.avgCost);
+    const avgCost = Number(formData.avgCost);
     if (!formData.name.trim() || !formData.symbol.trim()) {
       setError(t("selectInstrument"));
       return;
@@ -161,7 +160,7 @@ export default function AssetForm({
       return;
     }
 
-    if (!isCrypto && (Number.isNaN(avgCost) || avgCost < 0)) {
+    if (Number.isNaN(avgCost) || avgCost < 0) {
       setError(t("avgPriceCannotBeNegative"));
       return;
     }
@@ -311,31 +310,23 @@ export default function AssetForm({
               />
             </div>
 
-            {formData.type !== "Crypto" ? (
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[var(--muted)]">
-                  {t("avgPrice")}
-                </label>
-                <input
-                  type="number"
-                  placeholder={t("enterAvgPrice")}
-                  value={formData.avgCost}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      avgCost: e.target.value,
-                    })
-                  }
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[var(--foreground)] placeholder:text-[var(--muted)]/70"
-                />
-              </div>
-            ) : (
-              <div className="flex items-end">
-                <p className="pb-3 text-sm text-[var(--muted)]">
-                  {t("cryptoQuantityOnly")}
-                </p>
-              </div>
-            )}
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[var(--muted)]">
+                {t("avgPrice")}
+              </label>
+              <input
+                type="number"
+                placeholder={t("enterAvgPrice")}
+                value={formData.avgCost}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    avgCost: e.target.value,
+                  })
+                }
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[var(--foreground)] placeholder:text-[var(--muted)]/70"
+              />
+            </div>
 
             <button
               type="submit"

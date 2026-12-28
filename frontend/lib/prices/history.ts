@@ -8,10 +8,6 @@ type FinnhubCandle = {
   c?: number[];
 };
 
-type CoinGeckoMarketChart = {
-  prices?: Array<[number, number]>;
-};
-
 const FINNHUB_CANDLE_URL = "https://finnhub.io/api/v1/stock/candle";
 
 function toDateKey(ms: number) {
@@ -76,29 +72,6 @@ export async function getUsDailyCloses(
     const ts = data.t[i];
     if (typeof close === "number" && close > 0 && typeof ts === "number") {
       series.set(toDateKey(ts * 1000), close);
-    }
-  }
-
-  return series;
-}
-
-export async function getCryptoDailyCloses(
-  coinId: string,
-  days: number
-): Promise<PriceSeries> {
-  const series: PriceSeries = new Map();
-  const url = `https://api.coingecko.com/api/v3/coins/${encodeURIComponent(
-    coinId
-  )}/market_chart?vs_currency=usd&days=${Math.max(1, days)}`;
-
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) return series;
-
-  const data = (await response.json()) as CoinGeckoMarketChart;
-  for (const point of data.prices ?? []) {
-    const [ms, price] = point;
-    if (typeof ms === "number" && typeof price === "number" && price > 0) {
-      series.set(toDateKey(ms), price);
     }
   }
 

@@ -10,7 +10,7 @@
 |------|-----------|
 | **Accounts** | Email/password auth, sessions, password reset (Resend), profile, account deletion |
 | **Holdings** | Manual CRUD with symbol search, groups |
-| **Quotes** | Finnhub (US equities), CoinGecko (crypto) |
+| **Quotes** | Finnhub (US stocks and ETFs) |
 | **Charts** | Allocation chart, return / volatility card |
 | **Market data ETL** | Yahoo daily OHLCV → `DailyMarketPrice` → `MarketFeature`, weekday cron |
 | **In-app backfill** | ~1y history fetched when a symbol is first added; data purged when no longer held |

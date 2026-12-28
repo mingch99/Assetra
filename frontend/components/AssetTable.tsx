@@ -42,10 +42,9 @@ type EditFormState = {
   avgCost: string;
 };
 
-const filterOptions: AssetTab[] = ["All", "Stock", "ETF", "Crypto"];
+const filterOptions: AssetTab[] = ["All", "Stock", "ETF"];
 
 function getCostBasis(asset: Asset) {
-  if (asset.type === "Crypto") return 0;
   return asset.quantity * asset.avgCost;
 }
 
@@ -56,7 +55,7 @@ function getMarketValue(asset: Asset) {
 }
 
 function getUnrealizedPL(asset: Asset) {
-  if (asset.type === "Crypto" || asset.avgCost <= 0) return null;
+  if (asset.avgCost <= 0) return null;
   return getMarketValue(asset) - getCostBasis(asset);
 }
 
@@ -73,8 +72,7 @@ function formatSignedNumber(value: number, suffix = "") {
 }
 
 function formatPosition(asset: Asset) {
-  const decimals = asset.type === "Crypto" ? 8 : 4;
-  return asset.quantity.toFixed(decimals);
+  return asset.quantity.toFixed(4);
 }
 
 function formatPrice(value: number) {
@@ -132,8 +130,6 @@ function typeFilterLabel(
       return t("stock");
     case "ETF":
       return t("etf");
-    case "Crypto":
-      return t("crypto");
   }
 }
 
@@ -272,15 +268,14 @@ export default function AssetTable({
 
   async function saveEditing(asset: Asset) {
     const quantity = Number(editForm.quantity);
-    const isCrypto = asset.type === "Crypto";
-    const avgCost = isCrypto ? 0 : Number(editForm.avgCost);
+    const avgCost = Number(editForm.avgCost);
 
     if (Number.isNaN(quantity) || quantity <= 0) {
       setEditError(t("positionMustBePositive"));
       return;
     }
 
-    if (!isCrypto && (Number.isNaN(avgCost) || avgCost < 0)) {
+    if (Number.isNaN(avgCost) || avgCost < 0) {
       setEditError(t("avgPriceCannotBeNegative"));
       return;
     }
@@ -547,9 +542,7 @@ export default function AssetTable({
                       : "—"}
                   </td>
                   <td className="py-4">
-                    {asset.type === "Crypto" ? (
-                      <span className="text-[var(--muted)]">—</span>
-                    ) : isEditing ? (
+                    {isEditing ? (
                       <input
                         type="number"
                         value={editForm.avgCost}
@@ -594,11 +587,7 @@ export default function AssetTable({
                     )}
                   </td>
                   <td className="py-4">
-                    {asset.type === "Crypto" ? (
-                      <span className="text-[var(--muted)]">—</span>
-                    ) : (
-                      formatPrice(costBasis)
-                    )}
+                    {formatPrice(costBasis)}
                   </td>
                   <td className="py-4">{formatPrice(marketValue)}</td>
                   <td className="py-4 font-semibold">

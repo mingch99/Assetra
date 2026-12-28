@@ -5,7 +5,7 @@ Batch pipeline that stores **daily market data** for every symbol held in Assetr
 ## Data flow
 
 ```text
-Asset table (distinct Stock / ETF / Crypto symbols)
+Asset table (distinct Stock / ETF symbols)
         │
         ▼
 sync_prices.py  ── Yahoo Finance (yfinance) ──▶  DailyMarketPrice   (OHLCV per symbol per day)
@@ -21,7 +21,7 @@ GET /api/portfolio/risk  →  dashboard return / volatility card
 | Source | Used for |
 |--------|----------|
 | **Yahoo Finance** (this pipeline) | Full daily OHLCV history |
-| **Finnhub / CoinGecko** (app) | Live quotes; close-only backfill when a new symbol is added (see [system design](../docs/architecture/system-design.md#two-writers-for-market-data)) |
+| **Finnhub** (app) | Live quotes; close-only backfill when a new symbol is added (see [system design](../docs/architecture/system-design.md#two-writers-for-market-data)) |
 
 Both tables are shared across users and keyed by `(symbol, date)`. Re-runs upsert, so running every day is safe.
 
@@ -63,7 +63,7 @@ python scripts/sync_prices.py --period 5d
 python scripts/sync_prices.py --symbols TSLA,AAPL,NVDA --period 1y
 ```
 
-`--period` accepts any yfinance period (`5d`, `1mo`, `1y`, …). Crypto symbols are stored as in `Asset` (`BTC`) but requested from Yahoo as `BTC-USD`.
+`--period` accepts any yfinance period (`5d`, `1mo`, `1y`, …).
 
 ## Compute market features
 

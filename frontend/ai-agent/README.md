@@ -43,12 +43,11 @@ AgentChatWidget → sendAgentMessage (client/)
 | Section | Contents |
 |---------|----------|
 | `overview` | Total assets, unrealized P&L |
-| `allocation` | Stock / ETF / crypto percentages and values |
-| `cryptoBuckets` | BTC / ETH / stablecoins / altcoins |
+| `allocation` | Stock / ETF percentages and values |
 | `baskets` | Market value and cost basis of the user's groups |
 | `holdings` | Per holding: quantity, avg cost, current price, market value, allocation, P&L, daily change |
 
-Prices come from **live quotes** (Finnhub / CoinGecko).
+Prices come from **live quotes** (Finnhub).
 
 ### Known limitation
 

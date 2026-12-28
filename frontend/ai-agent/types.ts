@@ -1,4 +1,4 @@
-export type AssetType = "Stock" | "ETF" | "Crypto";
+export type AssetType = "Stock" | "ETF";
 
 export type AgentMessage = {
   role: "user" | "assistant";
@@ -49,17 +49,9 @@ export type PortfolioMetrics = {
   unrealizedReturnPct: number;
   stockValue: number;
   etfValue: number;
-  cryptoValue: number;
   basketsValue: number;
   stockAllocationPct: number;
   etfAllocationPct: number;
-  cryptoAllocationPct: number;
-  cryptoBuckets: {
-    BTC: number;
-    ETH: number;
-    USD: number;
-    Altcoins: number;
-  };
   baskets: PortfolioBasket[];
   assets: AssetMetric[];
 };

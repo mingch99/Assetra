@@ -1,17 +1,4 @@
-import type { Asset, AssetGroup, CryptoBucket } from "@/types/asset";
-
-const USD_STABLECOINS = new Set([
-  "USDT",
-  "USDC",
-  "USDE",
-  "DAI",
-  "FDUSD",
-  "TUSD",
-  "USDP",
-  "BUSD",
-  "USD1",
-  "PYUSD",
-]);
+import type { Asset, AssetGroup } from "@/types/asset";
 
 export function getEffectivePrice(asset: {
   currentPrice: number;
@@ -26,14 +13,6 @@ export function getMarketValue(asset: {
   quantity: number;
 }) {
   return getEffectivePrice(asset) * asset.quantity;
-}
-
-export function classifyCryptoSymbol(symbol: string): CryptoBucket {
-  const normalized = symbol.trim().toUpperCase();
-  if (normalized === "BTC") return "BTC";
-  if (normalized === "ETH") return "ETH";
-  if (USD_STABLECOINS.has(normalized)) return "USD";
-  return "Altcoins";
 }
 
 export function sumAssetMarketValue(assets: Asset[], type?: Asset["type"]) {
@@ -51,22 +30,15 @@ export function getGroupMarketValue(assets: Asset[], groupId: string) {
 /**
  * Build allocation slices for a subset of assets:
  * - assets in a group → one slice per group name (group total of those assets)
- * - ungrouped → one slice per asset (or crypto bucket when useCryptoBuckets)
+ * - ungrouped → one slice per asset
  */
 export function buildGroupedAllocationItems(
   assets: Asset[],
-  groups: AssetGroup[],
-  options?: { useCryptoBuckets?: boolean }
+  groups: AssetGroup[]
 ): Array<{ label: string; value: number }> {
   const groupNameById = new Map(groups.map((group) => [group.id, group.name]));
   const groupedTotals = new Map<string, number>();
   const ungrouped: Array<{ label: string; value: number }> = [];
-  const cryptoBuckets: Record<CryptoBucket, number> = {
-    BTC: 0,
-    ETH: 0,
-    USD: 0,
-    Altcoins: 0,
-  };
 
   for (const asset of assets) {
     const value = getMarketValue(asset);
@@ -76,31 +48,14 @@ export function buildGroupedAllocationItems(
       continue;
     }
 
-    if (options?.useCryptoBuckets && asset.type === "Crypto") {
-      const bucket = classifyCryptoSymbol(asset.symbol);
-      cryptoBuckets[bucket] += value;
-      continue;
-    }
-
     ungrouped.push({ label: asset.symbol, value });
   }
 
-  const items: Array<{ label: string; value: number }> = [
+  return [
     ...[...groupedTotals.entries()].map(([groupId, value]) => ({
       label: groupNameById.get(groupId) ?? "Group",
       value,
     })),
+    ...ungrouped,
   ];
-
-  if (options?.useCryptoBuckets) {
-    (Object.keys(cryptoBuckets) as CryptoBucket[]).forEach((key) => {
-      if (cryptoBuckets[key] > 0) {
-        items.push({ label: key, value: cryptoBuckets[key] });
-      }
-    });
-  } else {
-    items.push(...ungrouped);
-  }
-
-  return items;
 }

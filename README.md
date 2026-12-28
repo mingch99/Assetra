@@ -2,7 +2,7 @@
 
 **Your whole financial picture in one place, with an AI agent that knows your portfolio.**
 
-Assetra is a personal finance dashboard that records your assets (stocks, ETFs, crypto). Assetra values everything with live quotes and shows it as charts. Every trading day, a backend job stores market data (close, volume, returns, volatility) for every symbol you hold. That data and your holdings feed an AI agent that answers questions about your portfolio.
+Assetra is a personal finance dashboard that records your US stocks and ETFs. Assetra values everything with live quotes and shows it as charts. Every trading day, a backend job stores market data (close, volume, returns, volatility) for every symbol you hold. That data and your holdings feed an AI agent that answers questions about your portfolio.
 
 **Live demo:** [assetra-eight.vercel.app](https://assetra-eight.vercel.app)
 **Status:** MVP — core tracking, charts, daily market data pipeline and AI agent are live.
@@ -13,10 +13,10 @@ Assetra is a personal finance dashboard that records your assets (stocks, ETFs, 
 
 | Feature | Description |
 |---------|-------------|
-| **Holdings** | Add stocks, ETFs and crypto manually (with symbol search) |
+| **Holdings** | Add US stocks and ETFs manually (with symbol search) |
 | **Balance sheet** | Where you can see your total assets |
-| **Live valuation** | Quotes from Finnhub (US equities) and CoinGecko (crypto), USD-denominated |
-| **Charts** | Allocation breakdown by type, group and crypto bucket |
+| **Live valuation** | Quotes from Finnhub, USD-denominated |
+| **Charts** | Allocation breakdown by type and group |
 | **Groups** | Bundle holdings into custom groups; filter and chart by group |
 | **Risk snapshot** | Value-weighted portfolio return and volatility over 7d / 30d / YTD / 1Y |
 | **Daily market data** | Weekday job stores OHLCV for each held symbol and derives features (MA20, returns, volatility) |
@@ -35,7 +35,7 @@ Assetra is a personal finance dashboard that records your assets (stocks, ETFs, 
                    │               │
           live quotes           prompt + portfolio context
                    │               │
-     Finnhub · CoinGecko           OpenAI
+              Finnhub             OpenAI
                    │
             ┌──────▼────────────────────────┐
             │  PostgreSQL (Neon)            │
@@ -62,7 +62,7 @@ Details: [`docs/architecture/system-design.md`](docs/architecture/system-design.
 | **App & API** | Next.js 16 (App Router, route handlers) · React 19 · TypeScript · Tailwind CSS 4 |
 | **Database** | PostgreSQL (Neon) · Prisma 6 |
 | **Market data ETL** | Python 3.12 · pandas · yfinance · psycopg |
-| **External services** | Finnhub · CoinGecko · OpenAI · Resend |
+| **External services** | Finnhub · OpenAI · Resend |
 | **CI / scheduling** | GitHub Actions (pytest CI, daily price sync cron) |
 | **Hosting** | Vercel |
 

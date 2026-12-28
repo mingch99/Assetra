@@ -277,11 +277,6 @@ export default function AllocationChart({
         value: sumAssetMarketValue(allAssets, "ETF"),
         color: getGoldColorByRatio(0.25),
       },
-      {
-        label: t("crypto"),
-        value: sumAssetMarketValue(allAssets, "Crypto"),
-        color: getGoldColorByRatio(0.45),
-      },
     ]);
   }, [allAssets, t]);
 
@@ -304,19 +299,6 @@ export default function AllocationChart({
     );
   }, [allAssets, groups, othersLabel]);
 
-  const cryptoSlices = useMemo(() => {
-    const cryptos = allAssets.filter((asset) => asset.type === "Crypto");
-    const items = buildGroupedAllocationItems(cryptos, groups, {
-      useCryptoBuckets: true,
-    }).map((item) => {
-      if (item.label === "Altcoins") return { ...item, label: t("altcoins") };
-      if (item.label === "USD") return { ...item, label: t("usd") };
-      if (item.label === "Group") return { ...item, label: t("group") };
-      return item;
-    });
-    return buildTopSlicesWithOthers(items, 5, othersLabel);
-  }, [allAssets, groups, othersLabel, t]);
-
   return (
     <section className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-md">
       <div className="mb-4">
@@ -325,7 +307,7 @@ export default function AllocationChart({
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
         <DonutCard
           title={t("allAssets")}
           slices={allSlices}
@@ -339,11 +321,6 @@ export default function AllocationChart({
         <DonutCard
           title={t("etfs")}
           slices={etfSlices}
-          noDataLabel={noDataLabel}
-        />
-        <DonutCard
-          title={t("crypto")}
-          slices={cryptoSlices}
           noDataLabel={noDataLabel}
         />
       </div>
