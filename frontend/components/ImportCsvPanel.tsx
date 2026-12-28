@@ -14,6 +14,7 @@ import type { MessageKey } from "@/lib/i18n/messages/en";
 
 type ImportCsvPanelProps = {
   onImport: (csv: string) => Promise<ImportResult>;
+  onBack: () => void;
   onClose: () => void;
 };
 
@@ -37,6 +38,7 @@ const ERROR_MESSAGES: Record<CsvErrorCode, MessageKey> = {
 
 export default function ImportCsvPanel({
   onImport,
+  onBack,
   onClose,
 }: ImportCsvPanelProps) {
   const { t } = useI18n();
@@ -92,13 +94,23 @@ export default function ImportCsvPanel({
         <h2 className="text-2xl font-semibold text-[var(--accent)]">
           {t("importCsv")}
         </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"
-        >
-          {t("close")}
-        </button>
+        <div className="flex shrink-0 gap-2">
+          <button
+            type="button"
+            onClick={onBack}
+            disabled={isImporting}
+            className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)] disabled:opacity-50"
+          >
+            ← {t("back")}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"
+          >
+            {t("close")}
+          </button>
+        </div>
       </div>
 
       <p className="mb-4 text-sm text-[var(--muted)]">{t("importCsvHint")}</p>

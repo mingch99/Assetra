@@ -14,6 +14,11 @@ type AddAssetMenuProps = {
   onImportCsv: (csv: string) => Promise<ImportResult>;
 };
 
+// Under the "+" button. Below lg the button can wrap to the left edge, so panels are
+// centered under the whole toolbar instead (AssetTable positions it) to stay on screen.
+const PANEL_POSITION =
+  "absolute left-1/2 top-full mt-3 -translate-x-1/2 lg:left-auto lg:right-0 lg:translate-x-0";
+
 export default function AddAssetMenu({
   groups,
   onCreateGroup,
@@ -39,7 +44,7 @@ export default function AddAssetMenu({
   }, [view]);
 
   return (
-    <div ref={rootRef} className="relative flex flex-wrap items-start gap-3">
+    <div ref={rootRef} className="flex flex-wrap items-start gap-3 lg:relative">
       <button
         type="button"
         aria-label={t("addAssetMenu")}
@@ -51,7 +56,9 @@ export default function AddAssetMenu({
       </button>
 
       {view === "menu" && (
-        <div className="absolute right-0 top-14 z-30 w-56 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-lg">
+        <div
+          className={`${PANEL_POSITION} z-30 w-56 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-lg`}
+        >
           <button
             type="button"
             onClick={() => setView("form")}
@@ -70,7 +77,7 @@ export default function AddAssetMenu({
       )}
 
       {view === "form" && (
-        <div className="absolute right-0 top-14 z-20">
+        <div className={`${PANEL_POSITION} z-20`}>
           <AssetForm
             groups={groups}
             onCreateGroup={onCreateGroup}
@@ -78,14 +85,16 @@ export default function AddAssetMenu({
             showTrigger={false}
             open
             onOpenChange={(open) => setView(open ? "form" : "closed")}
+            onBack={() => setView("menu")}
           />
         </div>
       )}
 
       {view === "csv" && (
-        <div className="absolute right-0 top-14 z-20">
+        <div className={`${PANEL_POSITION} z-20`}>
           <ImportCsvPanel
             onImport={onImportCsv}
+            onBack={() => setView("menu")}
             onClose={() => setView("closed")}
           />
         </div>
