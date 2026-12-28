@@ -103,3 +103,52 @@ def test_fetch_daily_rows_empty_history() -> None:
 
     with patch("price_db.yf.Ticker", return_value=mock_ticker):
         assert fetch_daily_rows("NONE", "5d") == []
+
+
+def fetch_from(history: pd.DataFrame) -> list[dict]:
+    history.index.name = "Date"
+    ticker = MagicMock()
+    ticker.history.return_value = history
+    with patch("price_db.yf.Ticker", return_value=ticker):
+        return fetch_daily_rows("TEST", "5d")
+
+
+def bars(dates: list[str], closes: list[float]) -> pd.DataFrame:
+    columns = ["Open", "High", "Low", "Close", "Adj Close"]
+    frame = pd.DataFrame({c: closes for c in columns}, index=pd.to_datetime(dates))
+    frame["Volume"] = 100.0
+    return frame
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), 0.0, -5.0])
+def test_fetch_daily_rows_drops_day_without_valid_close(bad: float) -> None:
+    rows = fetch_from(bars(["2024-01-02", "2024-01-03"], [bad, 10.0]))
+    assert [r["date"] for r in rows] == ["2024-01-03"]
+
+
+def test_fetch_daily_rows_keeps_day_when_only_other_fields_are_invalid() -> None:
+    history = bars(["2024-01-02"], [10.0])
+    history[["Open", "Adj Close", "Volume"]] = float("nan")
+    history["Low"] = -1.0
+
+    (row,) = fetch_from(history)
+
+    assert row["close"] == 10.0
+    assert row["high"] == 10.0
+    assert row["open"] is None
+    assert row["low"] is None
+    assert row["adjClose"] is None
+    assert row["volume"] == 0
+
+
+def test_fetch_daily_rows_keeps_last_row_of_duplicate_date() -> None:
+    rows = fetch_from(bars(["2024-01-02", "2024-01-03", "2024-01-03"], [10.0, 11.0, 12.0]))
+    assert [(r["date"], r["close"]) for r in rows] == [
+        ("2024-01-02", 10.0),
+        ("2024-01-03", 12.0),
+    ]
+
+
+def test_fetch_daily_rows_keeps_large_real_moves() -> None:
+    rows = fetch_from(bars(["2024-01-02", "2024-01-03"], [100.0, 15.0]))
+    assert [r["close"] for r in rows] == [100.0, 15.0]

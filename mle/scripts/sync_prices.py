@@ -9,6 +9,7 @@ Examples:
 
 from __future__ import annotations
 import argparse
+import math
 import sys
 import time
 from pathlib import Path
@@ -19,6 +20,7 @@ from price_db import (  # noqa: E402
     require_database_url,
     fetch_daily_rows,
     upsert_rows,
+    load_adj_closes,
     load_bar_counts,
     load_portfolio_symbols,
 )
@@ -27,6 +29,8 @@ from price_db import (  # noqa: E402
 MIN_HISTORY_BARS = 251
 # "1y" returns about 250 bars, which can be one short. "2y" always covers the 1-year window.
 BACKFILL_PERIOD = "2y"
+# Allows float noise. A small dividend can move adjClose by less than 0.01%.
+ADJ_CLOSE_TOLERANCE = 1e-5
 
 
 def period_for(bar_count: int, period: str) -> str:
@@ -36,6 +40,30 @@ def period_for(bar_count: int, period: str) -> str:
     backfill is simply retried on the next run.
     """
     return BACKFILL_PERIOD if bar_count < MIN_HISTORY_BARS else period
+
+
+def history_is_stale(rows: list[dict], stored: dict[str, float | None]) -> bool:
+    """Tell whether stored history no longer lines up with freshly fetched rows.
+
+    After a split or dividend Yahoo rewrites adjClose for all earlier days. Updating only
+    the last few days would leave two price scales in one series and break the returns.
+
+    The newest stored day is ignored: it may have been saved before the market closed.
+    With no other day in common there may be a gap, so that counts as stale too.
+    """
+    newest = max(stored, default=None)
+    overlap = [r for r in rows if r["date"] in stored and r["date"] != newest]
+    if not overlap:
+        return True
+    return any(
+        not same_price(r["adjClose"], stored[r["date"]]) for r in overlap
+    )
+
+
+def same_price(a: float | None, b: float | None) -> bool:
+    if a is None or b is None:
+        return a is b
+    return math.isclose(a, b, rel_tol=ADJ_CLOSE_TOLERANCE)
 
 
 # Resolve symbols from CLI or portfolio.
@@ -111,6 +139,14 @@ def main() -> None:
         try:
             period = period_for(bar_counts.get(symbol, 0), args.period)
             rows = fetch_daily_rows(symbol, period)
+            if rows and period != BACKFILL_PERIOD:
+                since = min(row["date"] for row in rows)
+                stored = load_adj_closes(symbol, since, database_url)
+                if history_is_stale(rows, stored):
+                    # Replace rows before writing anything: if this fetch fails, the
+                    # mismatch is still in the database and the next run retries.
+                    period = BACKFILL_PERIOD
+                    rows = fetch_daily_rows(symbol, period)
             if not rows:
                 print(f"  SKIP {symbol}: no data")
                 failed += 1

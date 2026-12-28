@@ -14,6 +14,7 @@ upsert_rows()
 DailyMarketPrice Table
 """
 from __future__ import annotations
+import math
 import os
 import secrets
 import psycopg
@@ -60,6 +61,14 @@ def new_id() -> str:
     return f"dmp_{secrets.token_hex(12)}"  # dmp mean DailyMarketPrice
 
 
+def valid_price(value: object) -> float | None:
+    """Return a usable price, or None for missing, NaN, infinite, zero or negative values."""
+    if pd.isna(value):
+        return None
+    price = float(value)
+    return price if math.isfinite(price) and price > 0 else None
+
+
 # Fetch daily rows from Yahoo Finance [Extract]
 def fetch_daily_rows(symbol: str, period: str) -> list[dict]:
     history = yf.Ticker(symbol).history(period=period, auto_adjust=False)
@@ -70,7 +79,8 @@ def fetch_daily_rows(symbol: str, period: str) -> list[dict]:
     # reset_index() 將 index 轉換為欄位 (Yahoo 的 index 欄位是 date)
     history = history.reset_index()
     date_col = "Date" if "Date" in history.columns else history.columns[0]
-    rows: list[dict] = []
+    # Keyed by date: if Yahoo repeats a date, the later row wins.
+    rows: dict[str, dict] = {}
 
     # _ 是 index，row 是 row data
     # iterrows() 是 pandas 的函數，用於遍歷 DataFrame 的每一行
@@ -83,23 +93,22 @@ def fetch_daily_rows(symbol: str, period: str) -> list[dict]:
             # str(date_value)[:10] 將日期轉換為字串，並取前10個字符 (YYYY-MM-DD)
             else str(date_value)[:10]
         )
-        close = float(row["Close"])
-        if close <= 0:
+        # Features need the close, so a day without a valid one is dropped, not guessed.
+        # Large moves are kept: they can be real, and splits are handled in sync_prices.
+        close = valid_price(row["Close"])
+        if close is None:
             continue
-        adj = row["Adj Close"] if "Adj Close" in history.columns else None
         volume = row["Volume"]
-        rows.append(
-            {
-                "date": date_str,
-                "open": float(row["Open"]),
-                "high": float(row["High"]),
-                "low": float(row["Low"]),
-                "close": close,
-                "adjClose": float(adj) if pd.notna(adj) else None,
-                "volume": int(volume) if pd.notna(volume) else 0,
-            }
-        )
-    return rows
+        rows[date_str] = {
+            "date": date_str,
+            "open": valid_price(row["Open"]),
+            "high": valid_price(row["High"]),
+            "low": valid_price(row["Low"]),
+            "close": close,
+            "adjClose": valid_price(row.get("Adj Close")),
+            "volume": int(volume) if pd.notna(volume) else 0,
+        }
+    return list(rows.values())
 
 
 # Upsert DailyMarketPrice [Load]
@@ -159,6 +168,22 @@ def load_bar_counts(database_url: str | None = None) -> dict[str, int]:
             'SELECT "symbol", COUNT(*) FROM "DailyMarketPrice" GROUP BY "symbol"'
         ).fetchall()
     return {symbol: count for symbol, count in rows}
+
+
+# Stored adjClose by date (YYYY-MM-DD) from `since` onwards.
+def load_adj_closes(
+    symbol: str, since: str, database_url: str | None = None
+) -> dict[str, float | None]:
+    url = database_url or require_database_url()
+    with psycopg.connect(url) as conn:
+        rows = conn.execute(
+            """
+            SELECT "date", "adjClose" FROM "DailyMarketPrice"
+            WHERE "symbol" = %s AND "date" >= %s::date
+            """,
+            (symbol, since),
+        ).fetchall()
+    return {day.isoformat(): adj for day, adj in rows}
 
 
 # 從Asset Table取得所有Symbol，目的是要把Symbol餵給Yahoo Finance取得所有Symbol的Daily Market Price [Extract]

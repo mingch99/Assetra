@@ -59,7 +59,7 @@ There is no separate backend service: the Next.js route handlers are the API.
 ### 3. Daily market data (ETL)
 
 1. GitHub Actions runs weekdays at 22:00 UTC.
-2. `sync_prices.py --period 5d` reads distinct symbols from `Asset`, fetches Yahoo OHLCV (`2y` for symbols with fewer than 251 stored bars), upserts `DailyMarketPrice` on `(symbol, date)`.
+2. `sync_prices.py --period 5d` reads distinct symbols from `Asset`, fetches Yahoo OHLCV (`2y` for symbols with fewer than 251 stored bars, or when a split / dividend changed past adjusted prices), upserts `DailyMarketPrice` on `(symbol, date)`.
 3. `compute_market_features.py` recomputes `MarketFeature` from all stored bars.
 4. When a symbol is no longer held by anyone, the app deletes its rows (`maybePurgeSymbolMarketData`).
 
