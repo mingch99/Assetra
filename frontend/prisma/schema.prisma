@@ -14,7 +14,6 @@ enum AssetType {
   Stock
   ETF
   Crypto
-  Cash
 }
 
 enum AssetSource {
@@ -36,9 +35,6 @@ model User {
   email            String    @unique
   passwordHash     String
   cashAmount       Float     @default(0)
-  /// Unused since W3. Hidden from Prisma Client so the next migration can drop both columns safely.
-  debtAmount       Float     @default(0) @ignore
-  realEstateAmount Float     @default(0) @ignore
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   lastLoginAt      DateTime?

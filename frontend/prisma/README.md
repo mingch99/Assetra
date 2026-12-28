@@ -21,7 +21,7 @@ npx prisma studio                # browse data
 | `User` | Account + balance-sheet items | `email`, `passwordHash`, `cashAmount` |
 | `Session` | Login sessions | `token`, `expiresAt` |
 | `PasswordResetToken` | Reset flow | `tokenHash`, `expiresAt`, `usedAt` |
-| `Asset` | One holding | `symbol`, `type` (Stock / ETF / Crypto / Cash), `quantity`, `avgCost`, `currentPrice`, `source` (MANUAL), `groupId?` |
+| `Asset` | One holding | `symbol`, `type` (Stock / ETF / Crypto), `quantity`, `avgCost`, `currentPrice`, `source` (MANUAL), `groupId?` |
 | `AssetGroup` | User-defined group | `name` |
 | `UserActivity` | Event log | `type` (REGISTER, LOGIN, DASHBOARD_VIEW, ASSET_*) |
 
@@ -52,5 +52,6 @@ Deleting a `User` cascades to everything above; deleting a group only un-groups 
 | `20260728230000_market_feature` | `MarketFeature` (MA20, 7d / 30d) |
 | `20260728240000_market_feature_extended` | YTD / 1Y returns and 7d / YTD / 1Y volatility |
 | `20261221210549_remove_plaid_broker` | Drops `BrokerConnection`, `Asset.externalId` / `connectionId`, `SYNCED` source and synced rows ([ADR 0001](../../docs/decisions/0001-replace-plaid-with-csv-import.md)) |
+| `20261228042500_remove_debt_real_estate_cash_type` | Drops `User.debtAmount` / `realEstateAmount` and the `Cash` asset type |
 
 The Python ETL writes these tables with raw SQL, so renaming a column here requires updating `mle/scripts/` too.

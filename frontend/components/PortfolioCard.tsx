@@ -183,9 +183,7 @@ export default function PortfolioCard({
   const totalAssets = computeTotalAssets(pricedAssets, cashAmount);
   const totalCash = Math.max(0, cashAmount);
 
-  const costAssets = pricedAssets.filter(
-    (asset) => asset.type !== "Crypto" && asset.type !== "Cash"
-  );
+  const costAssets = pricedAssets.filter((asset) => asset.type !== "Crypto");
   const totalCost = costAssets.reduce(
     (sum, asset) => sum + asset.avgCost * asset.quantity,
     0

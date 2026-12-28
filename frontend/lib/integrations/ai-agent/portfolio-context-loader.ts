@@ -19,9 +19,7 @@ export async function loadPortfolioContextForAiAgent(
   ]);
 
   const quotes = await getQuotesForAssets(
-    assets
-      .filter((asset) => asset.type !== "Cash")
-      .map((asset) => ({ symbol: asset.symbol, type: asset.type }))
+    assets.map((asset) => ({ symbol: asset.symbol, type: asset.type }))
   );
 
   const pricedAssets = assets.map((asset) => {

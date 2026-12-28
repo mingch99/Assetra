@@ -66,10 +66,6 @@ export function computePortfolioMetrics(
   const cryptoValue = assetsWithLivePrices
     .filter((asset) => asset.type === "Crypto")
     .reduce((sum, asset) => sum + getEffectivePrice(asset) * asset.quantity, 0);
-  const syncedCashValue = assetsWithLivePrices
-    .filter((asset) => asset.type === "Cash")
-    .reduce((sum, asset) => sum + getEffectivePrice(asset) * asset.quantity, 0);
-  const totalCash = cashAmount + syncedCashValue;
 
   const basketsValue = baskets.reduce((sum, basket) => sum + basket.marketValue, 0);
 
@@ -121,7 +117,7 @@ export function computePortfolioMetrics(
   });
 
   return {
-    cashAmount: totalCash,
+    cashAmount,
     totalMarketValue,
     totalCostBasis,
     totalAssets,
@@ -134,7 +130,7 @@ export function computePortfolioMetrics(
     stockAllocationPct: pct(stockValue),
     etfAllocationPct: pct(etfValue),
     cryptoAllocationPct: pct(cryptoValue),
-    cashAllocationPct: pct(totalCash),
+    cashAllocationPct: pct(cashAmount),
     cryptoBuckets,
     baskets,
     assets: assetMetrics.sort((a, b) => b.marketValue - a.marketValue),

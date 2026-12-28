@@ -42,7 +42,7 @@ type EditFormState = {
   avgCost: string;
 };
 
-const filterOptions: AssetTab[] = ["All", "Stock", "ETF", "Crypto", "Cash"];
+const filterOptions: AssetTab[] = ["All", "Stock", "ETF", "Crypto"];
 
 function getCostBasis(asset: Asset) {
   if (asset.type === "Crypto") return 0;
@@ -134,8 +134,6 @@ function typeFilterLabel(
       return t("etf");
     case "Crypto":
       return t("crypto");
-    case "Cash":
-      return t("cash");
   }
 }
 

@@ -93,7 +93,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 
 | Term | Meaning |
 |------|---------|
-| **Holding / Asset** | A position the user owns (Stock, ETF, Crypto, or Cash) |
+| **Holding / Asset** | A position the user owns (Stock, ETF, or Crypto) |
 | **Group** | User-defined bundle of holdings |
 | **DailyMarketPrice** | One stored daily bar (OHLCV) per symbol per date |
 | **MarketFeature** | Features derived from daily bars (MA20, returns, volatility) per symbol per date |
