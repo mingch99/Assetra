@@ -33,6 +33,7 @@ Deleting a `User` cascades to everything above; deleting a group only un-groups 
 |-------|-----|-----------|
 | `DailyMarketPrice` | `(symbol, date)` | `mle/scripts/sync_prices.py` (Yahoo OHLCV) |
 | `MarketFeature` | `(symbol, date)` | `mle/scripts/compute_market_features.py` |
+| `SymbolProfile` | `symbol` | `mle/scripts/sync_profiles.py` (Yahoo sector, stocks only) |
 
 `MarketFeature` columns: `ma20`, `return7d`, `return30d`, `returnYtd`, `return1y`, `volatility7d`, `volatility30d`, `volatilityYtd`, `volatility1y`. Definitions in [`mle/README.md`](../../mle/README.md#compute-market-features).
 
@@ -56,5 +57,6 @@ Deleting a `User` cascades to everything above; deleting a group only un-groups 
 | `20261228043000_remove_cash_amount` | Drops `User.cashAmount` |
 | `20261228080000_remove_crypto_asset_type` | Drops the `Crypto` asset type ([ADR 0004](../../docs/decisions/0004-stocks-and-etfs-only.md)) |
 | `20261228090000_add_csv_asset_source` | Adds the `CSV` source |
+| `20261228100000_symbol_profile` | `SymbolProfile` ([ADR 0006](../../docs/decisions/0006-sectors-from-yahoo.md)) |
 
 The Python ETL writes these tables with raw SQL, so renaming a column here requires updating `mle/scripts/` too.

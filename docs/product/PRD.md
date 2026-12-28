@@ -53,6 +53,7 @@ Individual investors in the US and Taiwan who hold US stocks and ETFs and want a
 |-------------|--------|
 | Store daily OHLCV for every symbol any user holds (`DailyMarketPrice`) | Done |
 | Derive per-symbol features: MA20, returns, annualized volatility (`MarketFeature`) | Done |
+| Store the sector of every held stock (`SymbolProfile`) | Done |
 | Run automatically every weekday after US close | Done |
 | Backfill history for a new symbol on the next daily run | Done |
 | Purge market data for symbols no user holds any more | Done |

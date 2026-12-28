@@ -1,32 +1,20 @@
 """Run both ETL scripts against a real Postgres, with Yahoo replaced by fixed prices.
 
 ON CONFLICT and transactions live in the database, so mocks cannot prove a rerun is safe.
-Set TEST_DATABASE_URL to run these. A temporary database is created and dropped, and
-DATABASE_URL is never used, so real data cannot be touched.
+The database comes from the `database_url` fixture in conftest.py.
 """
 
 from __future__ import annotations
-import os
-import secrets
-from collections.abc import Iterator
 from datetime import date, timedelta
-from pathlib import Path
 
 import psycopg
 import pytest
-from psycopg.conninfo import make_conninfo
 
 import compute_market_features
 import price_db
 import sync_prices
 
-TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
-MIGRATIONS = Path(__file__).resolve().parents[2] / "frontend/prisma/migrations"
 BARS = {"5d": 5, "2y": 500}
-
-pytestmark = pytest.mark.skipif(
-    not TEST_DATABASE_URL, reason="TEST_DATABASE_URL is not set"
-)
 
 
 class FakeYahoo:
@@ -61,21 +49,6 @@ class FakeYahoo:
             "adjClose": price,
             "volume": 100,
         }
-
-
-@pytest.fixture(scope="module")
-def database_url() -> Iterator[str]:
-    name = f"etl_test_{secrets.token_hex(6)}"
-    with psycopg.connect(TEST_DATABASE_URL, autocommit=True) as admin:
-        admin.execute(f"CREATE DATABASE {name}")
-        try:
-            url = make_conninfo(TEST_DATABASE_URL, dbname=name)
-            with psycopg.connect(url, autocommit=True) as conn:
-                for path in sorted(MIGRATIONS.glob("*/migration.sql")):
-                    conn.execute(path.read_text(encoding="utf-8"))
-            yield url
-        finally:
-            admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
 
 
 @pytest.fixture

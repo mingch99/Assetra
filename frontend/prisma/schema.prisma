@@ -149,3 +149,12 @@ model MarketFeature {
   @@unique([symbol, date])
   @@index([symbol, date])
 }
+
+/// Facts about a stock that rarely change (shared, not per-user). Written only by mle/scripts/sync_profiles.py.
+/// ETFs, and stocks whose sector is not known yet, have no row.
+model SymbolProfile {
+  symbol    String   @id
+  sector    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

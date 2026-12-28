@@ -42,6 +42,7 @@ Assetra is a personal finance dashboard that records your US stocks and ETFs. As
             │  User · Asset · AssetGroup    │
             │  DailyMarketPrice             │
             │  MarketFeature                │
+            │  SymbolProfile                │
             └──────▲────────────────────────┘
                    │  weekdays 22:00 UTC
             ┌──────┴────────────────────────┐

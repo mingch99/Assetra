@@ -19,6 +19,7 @@ export async function maybePurgeSymbolMarketData(
   await prisma.$transaction([
     prisma.marketFeature.deleteMany({ where: { symbol: normalized } }),
     prisma.dailyMarketPrice.deleteMany({ where: { symbol: normalized } }),
+    prisma.symbolProfile.deleteMany({ where: { symbol: normalized } }),
   ]);
   console.info(`[market] purged unused symbol ${normalized}`);
   return true;
