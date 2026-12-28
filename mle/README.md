@@ -62,6 +62,10 @@ python scripts/sync_prices.py --symbols TSLA,AAPL,NVDA --period 1y
 
 `--period` accepts any yfinance period (`5d`, `1mo`, `1y`, …). Symbols with fewer than 251 stored bars fetch `2y` instead, because `return1y` looks back 250 bars. This covers new holdings, and a failed backfill is retried on the next run.
 
+`2y` is also fetched when stored `adjClose` values no longer match Yahoo. After a split or dividend Yahoo rewrites `adjClose` for all earlier days, so updating only the last 5 days would mix two price scales and produce false returns. The same check fills the gap if the job was down for more than a few days. Rows older than 2 years are not rewritten.
+
+Bad data from Yahoo: a day without a positive, finite close is dropped; other invalid fields are stored as `NULL`; for a repeated date the last row wins. Large price moves are kept, because they can be real.
+
 ## Compute market features
 
 ```bash
@@ -90,13 +94,20 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-Tests cover backfill selection, Yahoo row parsing (mocked), feature math and sync target resolution. They do not call Yahoo or Postgres.
+Tests cover backfill selection, Yahoo row parsing (mocked), feature math and sync target resolution. They never call Yahoo.
 
-CI: [`.github/workflows/mle-ci.yml`](../.github/workflows/mle-ci.yml) runs `pytest` on pushes / PRs touching `mle/**`.
+`tests/test_etl_postgres.py` runs both scripts against a real Postgres: rerun, partial failure, split and outage. It is skipped unless `TEST_DATABASE_URL` is set, and it creates and drops its own database, so any local server works:
+
+```bash
+docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=postgres postgres:17
+TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/postgres pytest
+```
+
+CI: [`.github/workflows/mle-ci.yml`](../.github/workflows/mle-ci.yml) runs `pytest` with a Postgres service on pushes / PRs touching `mle/**` or the Prisma migrations.
 
 ## Schedule
 
-[`.github/workflows/sync-daily-prices.yml`](../.github/workflows/sync-daily-prices.yml) runs **weekdays 22:00 UTC** (after US close): `sync_prices.py --period 5d`, then `compute_market_features.py`. It can also be triggered manually from the Actions tab.
+[`.github/workflows/sync-daily-prices.yml`](../.github/workflows/sync-daily-prices.yml) runs **weekdays 22:00 UTC** (after US close): `sync_prices.py --period 5d`, then `compute_market_features.py`. It can also be triggered manually from the Actions tab. Choose `2y` there to rewrite the stored history of every symbol.
 
 Requires repository secret `DATABASE_URL` (Neon pooled URL, same as the app). Without it the job fails.
 

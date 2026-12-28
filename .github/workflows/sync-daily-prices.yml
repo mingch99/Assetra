@@ -5,6 +5,12 @@ on:
     # Weekdays 22:00 UTC ≈ after US equity market close
     - cron: "0 22 * * 1-5"
   workflow_dispatch:
+    inputs:
+      period:
+        description: "Yahoo history to fetch. Use 2y to rewrite stored history."
+        type: choice
+        options: [5d, 2y]
+        default: 5d
 
 jobs:
   sync:
@@ -27,7 +33,8 @@ jobs:
       - name: Sync prices into DailyMarketPrice
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python scripts/sync_prices.py --period 5d
+          PERIOD: ${{ inputs.period || '5d' }} # inputs is empty on scheduled runs
+        run: python scripts/sync_prices.py --period "$PERIOD"
 
       - name: Compute MarketFeature metrics
         env:

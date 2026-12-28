@@ -3,7 +3,14 @@
 from __future__ import annotations
 import pytest
 from unittest.mock import patch
-from sync_prices import BACKFILL_PERIOD, MIN_HISTORY_BARS, main, period_for, resolve_targets
+from sync_prices import (
+    BACKFILL_PERIOD,
+    MIN_HISTORY_BARS,
+    history_is_stale,
+    main,
+    period_for,
+    resolve_targets,
+)
 
 
 def test_resolve_targets_from_cli_list() -> None:
@@ -49,7 +56,11 @@ def test_main_backfills_only_symbols_without_enough_history(
         patch("sync_prices.require_database_url", return_value="postgresql://test"),
         patch("sync_prices.load_portfolio_symbols", return_value=["AAPL", "TMUS"]),
         patch("sync_prices.load_bar_counts", return_value={"AAPL": 356}),
-        patch("sync_prices.fetch_daily_rows", return_value=[{}]) as fetch,
+        patch("sync_prices.load_adj_closes", return_value={"2024-01-02": 10.0, "2024-01-03": 11.0}),
+        patch(
+            "sync_prices.fetch_daily_rows",
+            return_value=[{"date": "2024-01-02", "adjClose": 10.0}],
+        ) as fetch,
         patch("sync_prices.upsert_rows", return_value=1),
     ):
         main()
@@ -58,3 +69,25 @@ def test_main_backfills_only_symbols_without_enough_history(
         ("AAPL", "5d"),
         ("TMUS", BACKFILL_PERIOD),
     ]
+
+
+FETCHED = [
+    {"date": "2024-01-02", "adjClose": 10.0},
+    {"date": "2024-01-03", "adjClose": 11.0},
+]
+
+
+@pytest.mark.parametrize(
+    ("stored", "expected"),
+    [
+        ({"2024-01-02": 10.0, "2024-01-03": 11.0}, False),
+        ({"2024-01-02": 10.0000001, "2024-01-03": 11.0}, False),  # float noise
+        ({"2024-01-02": 10.0, "2024-01-03": 9.0}, False),  # newest day was not final yet
+        ({"2024-01-02": 100.0, "2024-01-03": 110.0}, True),  # 10-for-1 split
+        ({"2024-01-02": 10.002, "2024-01-03": 11.0}, True),  # small dividend
+        ({"2024-01-02": None, "2024-01-03": 11.0}, True),
+        ({}, True),  # job was down longer than the fetched window
+    ],
+)
+def test_history_is_stale(stored: dict, expected: bool) -> None:
+    assert history_is_stale(FETCHED, stored) is expected
