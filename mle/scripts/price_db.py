@@ -69,9 +69,14 @@ def valid_price(value: object) -> float | None:
     return price if math.isfinite(price) and price > 0 else None
 
 
+def yahoo_symbol(symbol: str) -> str:
+    """Yahoo writes US share classes with a dash (BRK-B); the app stores BRK.B, as Finnhub does."""
+    return symbol.replace(".", "-")
+
+
 # Fetch daily rows from Yahoo Finance [Extract]
 def fetch_daily_rows(symbol: str, period: str) -> list[dict]:
-    history = yf.Ticker(symbol).history(period=period, auto_adjust=False)
+    history = yf.Ticker(yahoo_symbol(symbol)).history(period=period, auto_adjust=False)
     if history.empty:
         return []
 

@@ -31,6 +31,10 @@ const FINNHUB_TYPE_TO_ASSET_TYPE: Partial<Record<string, AssetType>> = {
   ETF: "ETF",
 };
 
+// A dot usually marks a foreign exchange (ASML.AS, SHEL.L). The exception is US share
+// classes, such as BRK.B. No other US class suffix is allowed until we need one.
+const US_SYMBOL = /^[A-Z]+(\.[AB])?$/;
+
 function mapFinnhubType(type: string | undefined): AssetType | null {
   return FINNHUB_TYPE_TO_ASSET_TYPE[type ?? ""] ?? null;
 }
@@ -52,7 +56,7 @@ async function searchUsInstruments(query: string): Promise<SymbolSearchResult[]>
     .map((item) => {
       const mappedType = mapFinnhubType(item.type);
       const symbol = (item.symbol ?? "").toUpperCase();
-      if (!mappedType || !symbol || symbol.includes(".")) return null;
+      if (!mappedType || !US_SYMBOL.test(symbol)) return null;
       return {
         symbol,
         name: item.description ?? item.symbol ?? "",

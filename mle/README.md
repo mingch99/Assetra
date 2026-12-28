@@ -64,6 +64,8 @@ python scripts/sync_prices.py --symbols TSLA,AAPL,NVDA --period 1y
 
 `2y` is also fetched when stored `adjClose` values no longer match Yahoo. After a split or dividend Yahoo rewrites `adjClose` for all earlier days, so updating only the last 5 days would mix two price scales and produce false returns. The same check fills the gap if the job was down for more than a few days. Rows older than 2 years are not rewritten.
 
+US share classes are stored with a dot (`BRK.B`, as Finnhub writes them) and requested from Yahoo with a dash (`BRK-B`).
+
 Bad data from Yahoo: a day without a positive, finite close is dropped; other invalid fields are stored as `NULL`; for a repeated date the last row wins. Large price moves are kept, because they can be real.
 
 ## Compute market features
