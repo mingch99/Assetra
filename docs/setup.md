@@ -42,7 +42,7 @@ Defined in [`frontend/.env.example`](../frontend/.env.example). The ETL also rea
 |----------|----------|---------|
 | `DATABASE_URL` | Yes | Postgres connection string (Neon pooled). Locally, use the `dev` branch |
 | `NEXT_PUBLIC_APP_URL` | Yes | Base URL used in password-reset links |
-| `FINNHUB_API_KEY` | For US quotes | Live quotes, symbol search, daily closes for the value-history API (paid Finnhub plan) |
+| `FINNHUB_API_KEY` | For US quotes | Live quotes, symbol search |
 | `OPENAI_API_KEY` | For AI advisor | OpenAI chat completions |
 | `AI_AGENT_MODEL` | No | Overrides default model (`gpt-4o-mini`) |
 | `RESEND_API_KEY` | No | Sends reset emails; without it the link is logged to the server console |

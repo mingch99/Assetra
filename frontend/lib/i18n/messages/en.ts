@@ -73,6 +73,27 @@ export const en = {
   returnVolLoading: "Loading risk metrics…",
   returnVolCoverage: "Based on {pct}% of holdings with available history.",
 
+  // Backtest
+  backtestTitle: "1-Year Backtest vs. Market",
+  backtestAssumption:
+    "What if you had held today's holdings, in today's quantities, for the past year? Dividends are included. This is not your actual return, because the dates of your trades are not recorded.",
+  backtestPeriod: "{start} to {end}",
+  backtestPortfolio: "Your holdings",
+  backtestBenchmark: "S&P 500 ({symbol})",
+  backtestAhead: "Ahead of the market by {points} percentage points",
+  backtestBehind: "Behind the market by {points} percentage points",
+  backtestEven: "Level with the market",
+  backtestExcluded: "Not included, because a full year of prices is missing: {symbols}",
+  backtestShowTable: "Show as table",
+  backtestDate: "Date",
+  backtestLoading: "Loading backtest…",
+  backtestFailed: "The backtest could not be loaded. Reload the page to try again.",
+  backtestNoHoldings: "Add a holding to compare it with the market.",
+  backtestNoBenchmark:
+    "Market prices are not ready yet. The chart appears after the next daily update.",
+  backtestNoHistory:
+    "None of your holdings has a full year of prices yet. New holdings get their history in the next daily update.",
+
   // Groups
   manageGroups: "Manage Groups",
   groupsTitle: "Groups",

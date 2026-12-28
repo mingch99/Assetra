@@ -21,12 +21,18 @@ def test_resolve_targets_from_cli_list() -> None:
     ]
 
 
-def test_resolve_targets_from_portfolio() -> None:
-    with patch(
-        "sync_prices.load_portfolio_symbols",
-        return_value=["AAPL", "VOO"],
-    ):
-        assert resolve_targets(None) == ["AAPL", "VOO"]
+@pytest.mark.parametrize(
+    ("held", "expected"),
+    [
+        (["AAPL", "VOO"], ["AAPL", "VOO", "SPY"]),
+        (["AAPL", "SPY", "VOO"], ["AAPL", "SPY", "VOO"]),
+    ],
+)
+def test_resolve_targets_adds_benchmark_to_portfolio(
+    held: list[str], expected: list[str]
+) -> None:
+    with patch("sync_prices.load_portfolio_symbols", return_value=held):
+        assert resolve_targets(None) == expected
 
 
 def test_resolve_targets_exits_when_portfolio_empty() -> None:
@@ -55,7 +61,7 @@ def test_main_backfills_only_symbols_without_enough_history(
     with (
         patch("sync_prices.require_database_url", return_value="postgresql://test"),
         patch("sync_prices.load_portfolio_symbols", return_value=["AAPL", "TMUS"]),
-        patch("sync_prices.load_bar_counts", return_value={"AAPL": 356}),
+        patch("sync_prices.load_bar_counts", return_value={"AAPL": 356, "SPY": 356}),
         patch("sync_prices.load_adj_closes", return_value={"2024-01-02": 10.0, "2024-01-03": 11.0}),
         patch(
             "sync_prices.fetch_daily_rows",
@@ -68,6 +74,7 @@ def test_main_backfills_only_symbols_without_enough_history(
     assert [call.args for call in fetch.call_args_list] == [
         ("AAPL", "5d"),
         ("TMUS", BACKFILL_PERIOD),
+        ("SPY", "5d"),
     ]
 
 

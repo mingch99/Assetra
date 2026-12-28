@@ -43,7 +43,7 @@ Individual investors in the US and Taiwan who hold US stocks and ETFs and want a
 |-------------|--------|
 | Summary: total assets, unrealized P&L | Done |
 | Allocation chart (by type, group) | Done |
-| Portfolio value over time (7d / 30d / 90d / YTD / 1Y) | Built (`PortfolioValueChart` + `/api/portfolio/history`), **not yet rendered on the dashboard** |
+| 1-year backtest of current holdings against the S&P 500 ([ADR 0005](../decisions/0005-backtest-current-holdings.md)) | Done |
 | Return and volatility card (7d / 30d / YTD / 1Y) | Done |
 | English / 中文 UI | Done |
 

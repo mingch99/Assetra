@@ -16,9 +16,8 @@ Domain logic for the app. Server-side modules are imported by route handlers in 
 | `assets-store.ts` | Server | Holding CRUD + payload validation; purges market data nobody holds |
 | `groups-store.ts` | Server | Group CRUD |
 | `asset-categories.ts` | Shared | Market value, allocation slices |
-| `portfolio-history.ts` | Server | Rebuilds portfolio value over a range from current holdings × historical closes |
-| `prices/` | Server | Quotes and history from external APIs |
-| `market/` | Server | Stored market data (read-only except purge): portfolio risk |
+| `prices/` | Server | Quotes from external APIs |
+| `market/` | Server | Stored market data (read-only except purge): portfolio risk, backtest |
 | `integrations/ai-agent/` | Server | Loads portfolio context for the AI agent |
 | `api/` | Client | Typed `fetch` wrappers for every API route |
 | `i18n/` | Client | `LanguageProvider`, `en` / `zh` message tables |
@@ -31,12 +30,13 @@ Domain logic for the app. Server-side modules are imported by route handlers in 
 |------|------|
 | `index.ts` | `getQuotesForAssets` — splits symbols by market, calls each source, merges; a failing source returns `{}` |
 | `finnhub.ts` | US equity quotes |
-| `history.ts` | Daily closes for a range (Finnhub candles), forward-fill alignment |
 | `types.ts` | `Quote`, `QuoteMap`, `resolveMarket` |
 
 ## market/
 
 | File | Role |
 |------|------|
-| `symbol-lifecycle.ts` | `maybePurgeSymbolMarketData`: delete market rows once no `Asset` references the symbol. Writing prices and features belongs to `mle/` ([ADR 0003](../../docs/decisions/0003-single-feature-writer.md)) |
+| `symbol-lifecycle.ts` | `maybePurgeSymbolMarketData`: delete market rows once no `Asset` references the symbol, except the benchmark. Writing prices and features belongs to `mle/` ([ADR 0003](../../docs/decisions/0003-single-feature-writer.md)) |
 | `portfolio-risk.ts` | `computePortfolioRisk` — value-weighted average of each holding's latest `MarketFeature`; reports `coveredWeight` and `missingSymbols` |
+| `backtest.ts` | `computeBacktest` — pure calculation: current holdings against the benchmark over 251 trading days; reports `excludedSymbols` |
+| `portfolio-backtest.ts` | Loads stored prices for `computeBacktest` |

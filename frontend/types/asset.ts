@@ -1,7 +1,6 @@
 export type AssetType = "Stock" | "ETF";
 export type AssetSource = "MANUAL" | "CSV";
 export type AssetTab = "All" | "Stock" | "ETF";
-export type HistoryRange = "7d" | "30d" | "90d" | "ytd" | "1y";
 
 export type AssetGroup = {
   id: string;
