@@ -44,14 +44,14 @@ There is no separate backend service: the Next.js route handlers are the API.
 ### 1. Recording a financial position
 
 1. User adds a holding (`POST /api/assets`) or imports a CSV file (`POST /api/assets/import`).
-2. `lib/assets-store` writes the `Asset` rows. Each user holds a symbol once: the form gets a 409, the import skips the row and reports it. Adds for one user take a row lock on `User`, so parallel requests cannot create duplicates.
+2. `lib/assets-store` writes the `Asset` rows. A user holds a symbol once per group, so the same symbol in two groups is two holdings. For a duplicate, the form gets a 409 and the import skips the row and reports it. Adds and group changes for one user take a row lock on `User`, so parallel requests cannot create duplicates.
 3. A new symbol has no history yet. The next daily ETL run backfills it, and the return / volatility card covers it from then on.
 
 `lib/holdings-csv.ts` parses and validates the file. The browser uses it for the preview, and the server runs it again on the same text. The import is one transaction.
 
 | CSV column | Rule |
 |------------|------|
-| `symbol` | US ticker, optionally with a share class (`BRK.B`); once per file |
+| `symbol` | US ticker, optionally with a share class (`BRK.B`); once per group in a file |
 | `type` | `Stock` or `ETF` |
 | `quantity` | Plain number above 0 |
 | `avg_cost` | Plain number, 0 or more, USD |

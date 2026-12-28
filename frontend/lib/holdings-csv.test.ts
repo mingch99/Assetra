@@ -85,9 +85,22 @@ test("rejects an unquoted thousands separator instead of shifting columns", () =
   ]);
 });
 
-test("rejects the same symbol twice in one file", () => {
-  assert.deepEqual(errorsOf(parse("AAPL,Stock,1,1,,", "aapl,Stock,2,2,,")), [
-    ["duplicate_symbol", 3, "symbol"],
+test("allows the same symbol in different groups", () => {
+  const result = parse("AMZN,Stock,1,1,,", "AMZN,Stock,2,2,,AlphaPicks");
+  assert.ok(result.ok);
+  assert.deepEqual(
+    result.rows.map((row) => [row.symbol, row.group]),
+    [
+      ["AMZN", null],
+      ["AMZN", "AlphaPicks"],
+    ]
+  );
+});
+
+test("rejects the same symbol twice in one group", () => {
+  const rows = ["AAPL,Stock,1,1,,Tech", "aapl,Stock,2,2,,tech"];
+  assert.deepEqual(errorsOf(parse(...rows)), [
+    ["duplicate_holding", 3, "symbol"],
   ]);
 });
 

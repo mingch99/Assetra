@@ -33,7 +33,7 @@ export type CsvErrorCode =
   | "invalid_type"
   | "invalid_quantity"
   | "invalid_avg_cost"
-  | "duplicate_symbol";
+  | "duplicate_holding";
 
 export type CsvError = {
   code: CsvErrorCode;
@@ -55,6 +55,14 @@ const US_SYMBOL = /^[A-Z]{1,5}(\.[AB])?$/;
 const PLAIN_NUMBER = /^\d+(\.\d+)?$/;
 
 const TYPES: Partial<Record<string, AssetType>> = { stock: "Stock", etf: "ETF" };
+
+/**
+ * The same symbol in two groups is two holdings, so a holding is identified by both.
+ * Groups match by name, ignoring case, because a file cannot know their ids.
+ */
+export function holdingKey(symbol: string, groupName: string | null): string {
+  return JSON.stringify([symbol, groupName?.toLowerCase() ?? null]);
+}
 
 function parseNumber(text: string): number | null {
   if (!PLAIN_NUMBER.test(text)) return null;
@@ -106,7 +114,7 @@ export function parseHoldingsCsv(text: string): CsvParseResult {
 
   const errors: CsvError[] = [];
   const rows: HoldingRow[] = [];
-  const seenSymbols = new Set<string>();
+  const seen = new Set<string>();
 
   for (const { cells, row } of records) {
     // An unquoted "1,234.50" adds a column and shifts the rest of the row.
@@ -147,15 +155,16 @@ export function parseHoldingsCsv(text: string): CsvParseResult {
     const avgCost = check("avg_cost", "invalid_avg_cost", parseNumber);
 
     if (symbol !== null) {
-      if (seenSymbols.has(symbol)) {
+      const key = holdingKey(symbol, cell("group") || null);
+      if (seen.has(key)) {
         errors.push({
-          code: "duplicate_symbol",
+          code: "duplicate_holding",
           row,
           column: "symbol",
           value: symbol,
         });
       }
-      seenSymbols.add(symbol);
+      seen.add(key);
     }
 
     if (

@@ -17,7 +17,7 @@ type AssetTableProps = {
   onUpdateAsset: (asset: Asset) => Promise<void>;
   onAddAsset: (asset: NewAsset) => Promise<void>;
   onImportCsv: (csv: string) => Promise<ImportResult>;
-  onCreateGroup: (name: string) => Promise<void>;
+  onCreateGroup: (name: string) => Promise<AssetGroup>;
   onRenameGroup: (groupId: string, name: string) => Promise<void>;
   onDeleteGroup: (groupId: string) => Promise<void>;
   onRefreshQuotes?: () => void;
@@ -43,6 +43,12 @@ type EditFormState = {
   quantity: string;
   avgCost: string;
 };
+
+// Keep "which holding is this?" visible while the table scrolls sideways to the row menu.
+// The second offset must equal the first column's width, and both need a solid background.
+const STICKY_TYPE = "sticky left-0 z-10 w-16 min-w-16 bg-[var(--surface)]";
+const STICKY_INSTRUMENT =
+  "sticky left-16 z-10 w-40 min-w-40 bg-[var(--surface)] pr-3 shadow-[1px_0_0_var(--border)] sm:w-56 sm:min-w-56";
 
 const filterOptions: AssetTab[] = ["All", "Stock", "ETF"];
 
@@ -229,6 +235,11 @@ export default function AssetTable({
     ungroupedLabel,
   ]);
 
+  const repeatedSymbols = useMemo(() => {
+    const symbols = assets.map((asset) => asset.symbol);
+    return new Set(symbols.filter((s, index) => symbols.indexOf(s) !== index));
+  }, [assets]);
+
   const visibleAssets = useMemo(() => {
     if (pageSize === "all") return sortedAssets;
     return sortedAssets.slice(0, pageSize);
@@ -321,7 +332,11 @@ export default function AssetTable({
   async function confirmDelete(asset: Asset) {
     setOpenMenuAssetId(null);
     const confirmed = window.confirm(
-      t("deleteAssetConfirm", { symbol: asset.symbol, name: asset.name })
+      t("deleteAssetConfirm", {
+        symbol: asset.symbol,
+        name: asset.name,
+        group: getGroupLabel(asset, groups, ungroupedLabel),
+      })
     );
     if (confirmed) {
       try {
@@ -421,6 +436,8 @@ export default function AssetTable({
             onDeleteGroup={onDeleteGroup}
           />
           <AddAssetMenu
+            groups={groups}
+            onCreateGroup={onCreateGroup}
             onAddAsset={onAddAsset}
             onImportCsv={onImportCsv}
           />
@@ -435,8 +452,8 @@ export default function AssetTable({
         <table className="min-w-[1750px] w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[var(--border)] text-[var(--muted)]">
-              <th className="py-3">{t("type")}</th>
-              <th className="py-3">
+              <th className={`${STICKY_TYPE} py-3`}>{t("type")}</th>
+              <th className={`${STICKY_INSTRUMENT} py-3`}>
                 {renderSortHeader(t("instrument"), "instrument")}
               </th>
               <th className="py-3">
@@ -484,12 +501,18 @@ export default function AssetTable({
 
               return (
                 <tr key={asset.id} className="border-b border-[var(--border)]">
-                  <td className="py-4">{asset.type}</td>
-                  <td className="py-4">
+                  <td className={`${STICKY_TYPE} py-4`}>{asset.type}</td>
+                  <td className={`${STICKY_INSTRUMENT} py-4`}>
                     <div className="font-semibold">{asset.symbol}</div>
                     <div className="text-xs text-[var(--muted)]">
                       {asset.name}
                     </div>
+                    {repeatedSymbols.has(asset.symbol) && (
+                      // Only the group tells these rows apart, and its column scrolls away.
+                      <div className="text-xs text-[var(--accent)]">
+                        {getGroupLabel(asset, groups, ungroupedLabel)}
+                      </div>
+                    )}
                     {isEditing && (
                       <div className="mt-2 flex gap-2">
                         <button

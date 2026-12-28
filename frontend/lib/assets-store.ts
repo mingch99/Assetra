@@ -1,6 +1,6 @@
 import type { AssetSource, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { HoldingRow } from "@/lib/holdings-csv";
+import { holdingKey, type HoldingRow } from "@/lib/holdings-csv";
 import type { AssetType, NewAsset } from "@/types/asset";
 import { maybePurgeSymbolMarketData } from "@/lib/market/symbol-lifecycle";
 
@@ -104,10 +104,24 @@ export function getAssetById(id: string, userId: string) {
   });
 }
 
-export class DuplicateSymbolError extends Error {
+export class DuplicateHoldingError extends Error {
   constructor(symbol: string) {
-    super(`${symbol} is already in your portfolio. Edit that holding instead.`);
+    super(`${symbol} is already in this group. Edit that holding instead.`);
   }
+}
+
+/** A user holds a symbol once per group; no group counts as a group of its own. */
+async function assertNotHeld(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  symbol: string,
+  groupId: string | null
+) {
+  const existing = await tx.asset.findFirst({
+    where: { userId, symbol, groupId },
+    select: { id: true },
+  });
+  if (existing) throw new DuplicateHoldingError(symbol);
 }
 
 async function assertOwnedGroup(
@@ -125,7 +139,7 @@ async function assertOwnedGroup(
 }
 
 /**
- * Make adds for one user run one at a time. "Check for the symbol, then insert" is not safe
+ * Make adds and moves for one user run one at a time. "Check, then write" is not safe
  * by itself: a double click could pass the check twice. The lock ends with the transaction.
  */
 async function lockHoldings(tx: Prisma.TransactionClient, userId: string) {
@@ -151,12 +165,7 @@ export async function createAsset(input: NewAsset, userId: string) {
   return prisma.$transaction(async (tx) => {
     await lockHoldings(tx, userId);
     await assertOwnedGroup(userId, input.groupId, tx);
-
-    const existing = await tx.asset.findFirst({
-      where: { userId, symbol: input.symbol },
-      select: { id: true },
-    });
-    if (existing) throw new DuplicateSymbolError(input.symbol);
+    await assertNotHeld(tx, userId, input.symbol, input.groupId ?? null);
 
     return tx.asset.create({
       data: toAssetData(input, userId, "MANUAL"),
@@ -166,7 +175,7 @@ export async function createAsset(input: NewAsset, userId: string) {
 }
 
 /**
- * Add validated CSV rows in one transaction. Symbols the user already holds are skipped and
+ * Add validated CSV rows in one transaction. Holdings that already exist are skipped and
  * reported, never overwritten, so importing the same file twice changes nothing.
  */
 export async function importAssets(rows: HoldingRow[], userId: string) {
@@ -175,10 +184,14 @@ export async function importAssets(rows: HoldingRow[], userId: string) {
 
     const held = await tx.asset.findMany({
       where: { userId },
-      select: { symbol: true },
+      select: { symbol: true, group: { select: { name: true } } },
     });
-    const heldSymbols = new Set(held.map((asset) => asset.symbol));
-    const newRows = rows.filter((row) => !heldSymbols.has(row.symbol));
+    const heldKeys = new Set(
+      held.map((asset) => holdingKey(asset.symbol, asset.group?.name ?? null))
+    );
+    const isHeld = (row: HoldingRow) =>
+      heldKeys.has(holdingKey(row.symbol, row.group));
+    const newRows = rows.filter((row) => !isHeld(row));
 
     const groups = await tx.assetGroup.findMany({
       where: { userId },
@@ -211,10 +224,10 @@ export async function importAssets(rows: HoldingRow[], userId: string) {
     });
 
     return {
-      imported: newRows.map((row) => row.symbol),
+      imported: newRows.length,
       skipped: rows
-        .filter((row) => heldSymbols.has(row.symbol))
-        .map((row) => row.symbol),
+        .filter(isHeld)
+        .map(({ symbol, group }) => ({ symbol, group })),
     };
   });
 }
@@ -224,25 +237,34 @@ export async function updateAsset(
   input: AssetUpdateInput,
   userId: string
 ) {
-  const existing = await getAssetById(id, userId);
-  if (!existing) return null;
+  return prisma.$transaction(async (tx) => {
+    await lockHoldings(tx, userId);
+    const existing = await tx.asset.findFirst({ where: { id, userId } });
+    if (!existing) return null;
 
-  const nextGroupId =
-    input.groupId === undefined ? existing.groupId : input.groupId;
-  await assertOwnedGroup(userId, nextGroupId);
+    const nextGroupId =
+      input.groupId === undefined ? existing.groupId : input.groupId;
+    await assertOwnedGroup(userId, nextGroupId, tx);
 
-  return prisma.asset.update({
-    where: { id },
-    data: {
-      name: input.name,
-      symbol: input.symbol,
-      type: input.type,
-      quantity: input.quantity,
-      avgCost: input.avgCost,
-      currentPrice: input.currentPrice,
-      ...(input.groupId !== undefined ? { groupId: input.groupId } : {}),
-    },
-    include: assetInclude,
+    // Only a move can collide. Deleting a group can leave the same symbol ungrouped twice,
+    // and those rows must stay editable.
+    if (input.symbol !== existing.symbol || nextGroupId !== existing.groupId) {
+      await assertNotHeld(tx, userId, input.symbol, nextGroupId);
+    }
+
+    return tx.asset.update({
+      where: { id },
+      data: {
+        name: input.name,
+        symbol: input.symbol,
+        type: input.type,
+        quantity: input.quantity,
+        avgCost: input.avgCost,
+        currentPrice: input.currentPrice,
+        groupId: nextGroupId,
+      },
+      include: assetInclude,
+    });
   });
 }
 

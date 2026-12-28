@@ -43,13 +43,6 @@ export function computePortfolioMetrics(
   const pct = (value: number) =>
     totalAssets === 0 ? 0 : (value / totalAssets) * 100;
 
-  const symbolToBasket = new Map<string, string>();
-  for (const basket of baskets) {
-    for (const symbol of basket.memberSymbols) {
-      symbolToBasket.set(symbol.toUpperCase(), basket.name);
-    }
-  }
-
   const assetMetrics = assetsWithLivePrices.map((asset) => {
     const price = getEffectivePrice(asset);
     const marketValue = price * asset.quantity;
@@ -72,7 +65,7 @@ export function computePortfolioMetrics(
       unrealizedReturnPct: assetUnrealizedReturnPct,
       allocationPct: pct(marketValue),
       dailyChangePct: quote?.changePct ?? null,
-      basketName: symbolToBasket.get(asset.symbol.trim().toUpperCase()) ?? null,
+      basketName: asset.group?.name ?? null,
     };
   });
 

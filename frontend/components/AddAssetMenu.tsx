@@ -5,14 +5,18 @@ import AssetForm from "@/components/AssetForm";
 import ImportCsvPanel from "@/components/ImportCsvPanel";
 import type { ImportResult } from "@/lib/api/assets";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
-import type { NewAsset } from "@/types/asset";
+import type { AssetGroup, NewAsset } from "@/types/asset";
 
 type AddAssetMenuProps = {
+  groups: AssetGroup[];
+  onCreateGroup: (name: string) => Promise<AssetGroup>;
   onAddAsset: (asset: NewAsset) => Promise<void>;
   onImportCsv: (csv: string) => Promise<ImportResult>;
 };
 
 export default function AddAssetMenu({
+  groups,
+  onCreateGroup,
   onAddAsset,
   onImportCsv,
 }: AddAssetMenuProps) {
@@ -68,6 +72,8 @@ export default function AddAssetMenu({
       {view === "form" && (
         <div className="absolute right-0 top-14 z-20">
           <AssetForm
+            groups={groups}
+            onCreateGroup={onCreateGroup}
             onAddAsset={onAddAsset}
             showTrigger={false}
             open

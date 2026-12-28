@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   createAsset,
-  DuplicateSymbolError,
+  DuplicateHoldingError,
   listAssets,
   parseAssetPayload,
 } from "@/lib/assets-store";
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to create asset.";
-    const status = error instanceof DuplicateSymbolError ? 409 : 500;
+    const status = error instanceof DuplicateHoldingError ? 409 : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }

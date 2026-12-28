@@ -31,7 +31,7 @@ export async function POST(request: Request) {
 
   try {
     const result = await importAssets(parsed.rows, user.id);
-    if (result.imported.length > 0) {
+    if (result.imported > 0) {
       await trackUserActivity(user.id, "ASSET_CREATE");
     }
     return NextResponse.json({ data: result });

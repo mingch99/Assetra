@@ -104,6 +104,7 @@ export const zh = {
   avgPrice: "平均成本",
   enterAvgPrice: "輸入平均成本",
   addAsset: "新增資產",
+  newGroupOption: "＋ 新增群組…",
   selectInstrument: "請從下拉選單選擇正確的資產代號。",
   positionMustBePositive: "數量必須大於 0。",
   avgPriceCannotBeNegative: "平均成本不可小於 0。",
@@ -116,7 +117,7 @@ export const zh = {
   unrealizedPnlPct: "未實現損益 (%)",
   updateAssetFailed: "更新資產失敗，請稍後再試。",
   updateGroupFailed: "更新群組失敗，請稍後再試。",
-  deleteAssetConfirm: "確定刪除 {symbol}（{name}）？",
+  deleteAssetConfirm: "確定刪除「{group}」的 {symbol}（{name}）？",
   deleteAssetFailed: "刪除資產失敗，請稍後再試。",
 
   importCsv: "從 CSV 匯入",
@@ -128,9 +129,9 @@ export const zh = {
   importCsvErrors: "{file} 沒有匯入。請修正以下問題後重新選擇檔案：",
   importCsvSubmit: "匯入 {count} 筆持倉",
   importCsvSubmitting: "匯入中...",
-  importCsvFailed: "匯入失敗，請再試一次。已經持有的代號不會重複新增。",
+  importCsvFailed: "匯入失敗，請再試一次。已經存在的持倉不會重複新增。",
   importCsvDone: "已匯入 {count} 筆持倉。",
-  importCsvSkipped: "已經持有，所以略過：{symbols}",
+  importCsvSkipped: "已經存在，所以略過：{holdings}",
   importCsvHistoryNote: "新標的的報酬和波動率會在下一次每日更新後出現。",
   importCsvRow: "第 {row} 列",
   csvErrorNotUtf8:
@@ -146,7 +147,7 @@ export const zh = {
   csvErrorInvalidType: "type 必須是 Stock 或 ETF，不能是「{value}」。",
   csvErrorInvalidQuantity: "quantity 必須是大於 0 的純數字，不能是「{value}」。",
   csvErrorInvalidAvgCost: "avg_cost 必須是 0 以上的純數字，不能是「{value}」。",
-  csvErrorDuplicateSymbol: "{value} 出現超過一次，請合併成一列。",
+  csvErrorDuplicateHolding: "{value} 在同一個群組出現超過一次，請合併成一列。",
 
   settings: "設定",
   logOut: "登出",

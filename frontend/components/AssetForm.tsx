@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
-import type { AssetType, NewAsset } from "@/types/asset";
+import type { AssetGroup, AssetType, NewAsset } from "@/types/asset";
 import { searchSymbols } from "@/lib/api/symbols";
 import type { SymbolSearchResult } from "@/lib/api/symbols";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 type AssetFormProps = {
+  groups: AssetGroup[];
+  onCreateGroup: (name: string) => Promise<AssetGroup>;
   onAddAsset: (asset: NewAsset) => Promise<void>;
   className?: string;
   /** When false, only the form panel is rendered (parent controls open state). */
@@ -20,7 +22,12 @@ type FormSubmitEvent = Parameters<
   NonNullable<ComponentProps<"form">["onSubmit"]>
 >[0];
 
+// Select value for "create a group"; group ids are never this string.
+const NEW_GROUP = "__new__";
+
 export default function AssetForm({
+  groups,
+  onCreateGroup,
   onAddAsset,
   className = "",
   showTrigger = true,
@@ -52,6 +59,8 @@ export default function AssetForm({
     type: "Stock" as AssetType,
     quantity: "",
     avgCost: "",
+    groupId: "",
+    newGroupName: "",
   });
 
   // 表單打開時自動聚焦搜尋框，會觸發 onFocus 把下拉選單展開。
@@ -139,9 +148,25 @@ export default function AssetForm({
       type: "Stock",
       quantity: "",
       avgCost: "",
+      groupId: "",
+      newGroupName: "",
     });
     setSearchQuery("");
     setIsSearchOpen(false);
+  }
+
+  /** Return the chosen group's id, creating the group first when the user typed a new name. */
+  async function resolveGroupId(): Promise<string | null> {
+    if (formData.groupId !== NEW_GROUP) return formData.groupId || null;
+
+    const name = formData.newGroupName.trim();
+    const existing = groups.find(
+      (group) => group.name.toLowerCase() === name.toLowerCase()
+    );
+    const group = existing ?? (await onCreateGroup(name));
+    // If adding the holding fails next, a retry must reuse this group, not create it again.
+    setFormData((prev) => ({ ...prev, groupId: group.id, newGroupName: "" }));
+    return group.id;
   }
 
   async function handleSubmit(e: FormSubmitEvent) {
@@ -165,6 +190,11 @@ export default function AssetForm({
       return;
     }
 
+    if (formData.groupId === NEW_GROUP && !formData.newGroupName.trim()) {
+      setError(t("enterGroupName"));
+      return;
+    }
+
     const normalizedSymbol = formData.symbol.trim().toUpperCase();
 
     try {
@@ -175,6 +205,7 @@ export default function AssetForm({
         quantity,
         avgCost,
         currentPrice: 0,
+        groupId: await resolveGroupId(),
       });
       resetForm();
       setIsOpen(false);
@@ -226,7 +257,7 @@ export default function AssetForm({
           )}
 
           <form
-            className="grid grid-cols-1 gap-4 md:grid-cols-3"
+            className="grid grid-cols-1 gap-4 md:grid-cols-2"
             onSubmit={handleSubmit}
           >
             <div className="relative">
@@ -328,15 +359,53 @@ export default function AssetForm({
               />
             </div>
 
+            <div>
+              <label
+                htmlFor="asset-form-group"
+                className="mb-1 block text-sm font-medium text-[var(--muted)]"
+              >
+                {t("group")}
+              </label>
+              <select
+                id="asset-form-group"
+                value={formData.groupId}
+                onChange={(e) =>
+                  setFormData({ ...formData, groupId: e.target.value })
+                }
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[var(--foreground)]"
+              >
+                <option value="">{t("ungrouped")}</option>
+                {groups.map((group) => (
+                  <option key={group.id} value={group.id}>
+                    {group.name}
+                  </option>
+                ))}
+                <option value={NEW_GROUP}>{t("newGroupOption")}</option>
+              </select>
+              {formData.groupId === NEW_GROUP && (
+                <input
+                  type="text"
+                  autoFocus
+                  aria-label={t("newGroupName")}
+                  placeholder={t("newGroupName")}
+                  value={formData.newGroupName}
+                  onChange={(e) =>
+                    setFormData({ ...formData, newGroupName: e.target.value })
+                  }
+                  className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[var(--foreground)] placeholder:text-[var(--muted)]/70"
+                />
+              )}
+            </div>
+
             <button
               type="submit"
-              className="rounded-lg bg-[var(--accent)] p-3 font-semibold text-black hover:bg-[var(--accent-hover)] transition md:col-span-3"
+              className="rounded-lg bg-[var(--accent)] p-3 font-semibold text-black hover:bg-[var(--accent-hover)] transition md:col-span-2"
             >
               {t("addAsset")}
             </button>
 
             {error && (
-              <p className="text-red-600 text-sm md:col-span-3">{error}</p>
+              <p className="text-red-600 text-sm md:col-span-2">{error}</p>
             )}
           </form>
         </div>

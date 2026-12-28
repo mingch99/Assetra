@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { ImportResult } from "@/lib/api/assets";
 import {
+  holdingKey,
   MAX_CSV_BYTES,
   parseHoldingsCsv,
   type CsvErrorCode,
@@ -31,7 +32,7 @@ const ERROR_MESSAGES: Record<CsvErrorCode, MessageKey> = {
   invalid_type: "csvErrorInvalidType",
   invalid_quantity: "csvErrorInvalidQuantity",
   invalid_avg_cost: "csvErrorInvalidAvgCost",
-  duplicate_symbol: "csvErrorDuplicateSymbol",
+  duplicate_holding: "csvErrorDuplicateHolding",
 };
 
 export default function ImportCsvPanel({
@@ -171,7 +172,7 @@ export default function ImportCsvPanel({
               <tbody>
                 {file.parsed.rows.map((row) => (
                   <tr
-                    key={row.symbol}
+                    key={holdingKey(row.symbol, row.group)}
                     className="border-t border-[var(--border)]"
                   >
                     <td className="px-3 py-2">
@@ -213,14 +214,21 @@ export default function ImportCsvPanel({
       {result && (
         <div role="status" className="mt-4 space-y-1 text-sm">
           <p className="font-semibold">
-            {t("importCsvDone", { count: result.imported.length })}
+            {t("importCsvDone", { count: result.imported })}
           </p>
           {result.skipped.length > 0 && (
             <p>
-              {t("importCsvSkipped", { symbols: result.skipped.join(", ") })}
+              {t("importCsvSkipped", {
+                holdings: result.skipped
+                  .map(
+                    ({ symbol, group }) =>
+                      `${symbol} / ${group ?? t("ungrouped")}`
+                  )
+                  .join(", "),
+              })}
             </p>
           )}
-          {result.imported.length > 0 && (
+          {result.imported > 0 && (
             <p className="text-[var(--muted)]">{t("importCsvHistoryNote")}</p>
           )}
         </div>

@@ -261,6 +261,7 @@ export default function DashboardPage() {
   async function handleCreateGroup(name: string) {
     const group = await createGroup({ name });
     setGroups((prev) => [...prev, group]);
+    return group;
   }
 
   async function handleRenameGroup(groupId: string, name: string) {

@@ -61,9 +61,9 @@ export async function deleteAsset(id: string) {
 }
 
 export type ImportResult = {
-  imported: string[];
-  /** Symbols already in the portfolio, left unchanged. */
-  skipped: string[];
+  imported: number;
+  /** Holdings that already existed, left unchanged. */
+  skipped: Array<{ symbol: string; group: string | null }>;
 };
 
 export async function importAssets(csv: string) {

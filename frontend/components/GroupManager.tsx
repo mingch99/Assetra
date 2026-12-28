@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 type GroupManagerProps = {
   groups: AssetGroup[];
-  onCreateGroup: (name: string) => Promise<void>;
+  onCreateGroup: (name: string) => Promise<AssetGroup>;
   onRenameGroup: (groupId: string, name: string) => Promise<void>;
   onDeleteGroup: (groupId: string) => Promise<void>;
 };

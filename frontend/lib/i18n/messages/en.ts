@@ -111,6 +111,7 @@ export const en = {
   avgPrice: "Avg. Price",
   enterAvgPrice: "Enter average price",
   addAsset: "Add Asset",
+  newGroupOption: "+ New group…",
   selectInstrument: "Please select a valid instrument from the dropdown.",
   positionMustBePositive: "Position must be greater than 0.",
   avgPriceCannotBeNegative: "Average price cannot be negative.",
@@ -123,7 +124,7 @@ export const en = {
   unrealizedPnlPct: "Unrealized P&L (%)",
   updateAssetFailed: "Failed to update asset. Please try again.",
   updateGroupFailed: "Failed to update group. Please try again.",
-  deleteAssetConfirm: "Delete {symbol} ({name})?",
+  deleteAssetConfirm: "Delete {symbol} ({name}) from {group}?",
   deleteAssetFailed: "Failed to delete asset. Please try again.",
 
   // CSV import
@@ -137,9 +138,9 @@ export const en = {
   importCsvSubmit: "Import {count} holdings",
   importCsvSubmitting: "Importing...",
   importCsvFailed:
-    "Import failed. It is safe to try again: symbols you already hold are skipped.",
+    "Import failed. It is safe to try again: holdings that already exist are skipped.",
   importCsvDone: "Imported {count} holdings.",
-  importCsvSkipped: "Skipped because you already hold them: {symbols}",
+  importCsvSkipped: "Skipped because they already exist: {holdings}",
   importCsvHistoryNote:
     "Returns and volatility for new symbols appear after the next daily update.",
   importCsvRow: "Row {row}",
@@ -159,8 +160,8 @@ export const en = {
     'quantity must be a plain number above 0, not "{value}".',
   csvErrorInvalidAvgCost:
     'avg_cost must be a plain number, 0 or more, not "{value}".',
-  csvErrorDuplicateSymbol:
-    "{value} appears more than once. Combine the rows into one.",
+  csvErrorDuplicateHolding:
+    "{value} appears more than once in the same group. Combine the rows into one.",
 
   // User menu
   settings: "Settings",
