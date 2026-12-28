@@ -15,6 +15,7 @@ import {
   createAsset,
   deleteAsset,
   fetchAssets,
+  importAssets,
   updateAsset,
 } from "@/lib/api/assets";
 import {
@@ -176,6 +177,25 @@ export default function DashboardPage() {
     }
   }
 
+  async function handleImportCsv(csv: string) {
+    const result = await importAssets(csv);
+    // The import is saved at this point, so a failed reload must not look like a failed import.
+    try {
+      const [assetsData, groupsData] = await Promise.all([
+        fetchAssets(),
+        fetchGroups(),
+      ]);
+      setAssets(assetsData.map(normalizeAsset));
+      setGroups(groupsData);
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load assets.");
+    }
+    void refreshQuotes({ silent: true });
+    void refreshRiskMetrics();
+    return result;
+  }
+
   async function handleDeleteAsset(assetId: string) {
     const deletedAsset = assets.find((asset) => asset.id === assetId);
     setAssets((prevAssets) =>
@@ -241,6 +261,7 @@ export default function DashboardPage() {
   async function handleCreateGroup(name: string) {
     const group = await createGroup({ name });
     setGroups((prev) => [...prev, group]);
+    return group;
   }
 
   async function handleRenameGroup(groupId: string, name: string) {
@@ -334,6 +355,7 @@ export default function DashboardPage() {
           onDeleteAsset={handleDeleteAsset}
           onUpdateAsset={handleUpdateAsset}
           onAddAsset={handleAddAsset}
+          onImportCsv={handleImportCsv}
           onCreateGroup={handleCreateGroup}
           onRenameGroup={handleRenameGroup}
           onDeleteGroup={handleDeleteGroup}

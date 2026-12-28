@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   deleteAsset,
+  DuplicateHoldingError,
   getAssetById,
   parseAssetPayload,
   updateAsset,
@@ -66,7 +67,8 @@ export async function PUT(request: Request, context: RouteContext) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to update asset.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    const status = err instanceof DuplicateHoldingError ? 409 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 }
 

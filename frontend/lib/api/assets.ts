@@ -59,3 +59,16 @@ export async function deleteAsset(id: string) {
     method: "DELETE",
   });
 }
+
+export type ImportResult = {
+  imported: number;
+  /** Holdings that already existed, left unchanged. */
+  skipped: Array<{ symbol: string; group: string | null }>;
+};
+
+export async function importAssets(csv: string) {
+  return request<ImportResult>("/api/assets/import", {
+    method: "POST",
+    body: JSON.stringify({ csv }),
+  });
+}

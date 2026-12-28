@@ -1,0 +1,1 @@
+ALTER TYPE "AssetSource" ADD VALUE 'CSV';

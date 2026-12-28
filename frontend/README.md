@@ -70,6 +70,7 @@ All routes except auth entry points require a session cookie and return `{ data 
 | `/api/auth/profile` · `password` · `account` | PUT / DELETE | Profile, password, account deletion |
 | `/api/auth/forgot-password` · `reset-password` | POST | Password reset |
 | `/api/assets` | GET, POST | List / create holdings |
+| `/api/assets/import` | POST | Add holdings from CSV text |
 | `/api/assets/[id]` | GET, PUT, DELETE | Single holding |
 | `/api/groups`, `/api/groups/[id]` | CRUD | Asset groups |
 | `/api/portfolio/history?range=` | GET | Value history (`7d`, `30d`, `90d`, `ytd`, `1y`) |

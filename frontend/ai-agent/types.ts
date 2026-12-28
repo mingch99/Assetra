@@ -12,6 +12,7 @@ export type PortfolioAsset = {
   quantity: number;
   avgCost: number;
   currentPrice: number;
+  group?: { name: string } | null;
 };
 
 export type PortfolioBasket = {

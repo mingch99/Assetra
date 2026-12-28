@@ -21,7 +21,7 @@ npx prisma studio                # browse data
 | `User` | Account | `email`, `passwordHash` |
 | `Session` | Login sessions | `token`, `expiresAt` |
 | `PasswordResetToken` | Reset flow | `tokenHash`, `expiresAt`, `usedAt` |
-| `Asset` | One holding | `symbol`, `type` (Stock / ETF), `quantity`, `avgCost`, `currentPrice`, `source` (MANUAL), `groupId?` |
+| `Asset` | One holding | `symbol`, `type` (Stock / ETF), `quantity`, `avgCost`, `currentPrice`, `source` (MANUAL / CSV), `groupId?` |
 | `AssetGroup` | User-defined group | `name` |
 | `UserActivity` | Event log | `type` (REGISTER, LOGIN, DASHBOARD_VIEW, ASSET_*) |
 
@@ -54,5 +54,7 @@ Deleting a `User` cascades to everything above; deleting a group only un-groups 
 | `20261221210549_remove_plaid_broker` | Drops `BrokerConnection`, `Asset.externalId` / `connectionId`, `SYNCED` source and synced rows ([ADR 0001](../../docs/decisions/0001-replace-plaid-with-csv-import.md)) |
 | `20261228042500_remove_debt_real_estate_cash_type` | Drops `User.debtAmount` / `realEstateAmount` and the `Cash` asset type |
 | `20261228043000_remove_cash_amount` | Drops `User.cashAmount` |
+| `20261228080000_remove_crypto_asset_type` | Drops the `Crypto` asset type ([ADR 0004](../../docs/decisions/0004-stocks-and-etfs-only.md)) |
+| `20261228090000_add_csv_asset_source` | Adds the `CSV` source |
 
 The Python ETL writes these tables with raw SQL, so renaming a column here requires updating `mle/scripts/` too.

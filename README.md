@@ -13,7 +13,7 @@ Assetra is a personal finance dashboard that records your US stocks and ETFs. As
 
 | Feature | Description |
 |---------|-------------|
-| **Holdings** | Add US stocks and ETFs manually (with symbol search) |
+| **Holdings** | Add US stocks and ETFs manually (with symbol search) or import them from a CSV file |
 | **Balance sheet** | Where you can see your total assets |
 | **Live valuation** | Quotes from Finnhub, USD-denominated |
 | **Charts** | Allocation breakdown by type and group |
@@ -114,7 +114,7 @@ Environment variables, the market data pipeline, and Vercel deployment: [`docs/s
 |--------|------|
 | Done | Auth, holdings, balance sheet, groups, EN/ZH |
 | Done | Live quotes, allocation and value charts |
-| Removed | Plaid broker import; CSV import planned instead ([ADR 0001](docs/decisions/0001-replace-plaid-with-csv-import.md)) |
+| Done | CSV import, replacing Plaid ([ADR 0001](docs/decisions/0001-replace-plaid-with-csv-import.md)) |
 | Done | Daily market data ETL + features + CI |
 | Done | Risk snapshot, AI advisor |
 | Next | Give the AI advisor the stored market history (returns, volatility, trends) |
