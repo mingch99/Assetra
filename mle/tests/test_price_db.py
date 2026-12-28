@@ -9,6 +9,7 @@ from price_db import (
     new_id,
     fetch_daily_rows,
     upsert_rows,
+    yahoo_symbol,
 )
 
 
@@ -32,6 +33,11 @@ def test_require_database_url_present(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgresql://user:pass@localhost/db")
     with patch("price_db.load_dotenv_files"):
         assert require_database_url() == "postgresql://user:pass@localhost/db"
+
+
+def test_yahoo_symbol_uses_dash_for_share_classes() -> None:
+    assert yahoo_symbol("BRK.B") == "BRK-B"
+    assert yahoo_symbol("AAPL") == "AAPL"
 
 
 def test_upsert_rows_empty_returns_zero() -> None:
