@@ -32,7 +32,7 @@
 | Item | Notes |
 |------|-------|
 | AI advisor tool calls | Let the agent query price history for any range instead of a fixed snapshot |
-| Deeper risk metrics | Concentration, drawdown, Beta and Sharpe are defined in [metrics-spec.md](metrics-spec.md). Then correlation between holdings, VaR |
+| Deeper risk metrics | Concentration, drawdown, Beta, Sharpe and the health score are defined in [metrics-spec.md](metrics-spec.md). Then correlation between holdings, VaR |
 | Portfolio snapshots | Store daily portfolio value so history reflects past trades, not just current holdings |
 | Frontend unit tests | Portfolio math, risk weighting (CSV parsing is covered) |
 
