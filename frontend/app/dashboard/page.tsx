@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import PortfolioCard from "@/components/PortfolioCard";
 import AllocationChart from "@/components/AllocationChart";
@@ -19,8 +19,6 @@ import {
 } from "@/lib/api/assets";
 import {
   fetchPortfolioRisk,
-  fetchPortfolioState,
-  savePortfolioState,
   type PortfolioRiskMetrics,
 } from "@/lib/api/portfolio";
 import {
@@ -57,9 +55,7 @@ export default function DashboardPage() {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [error, setError] = useState("");
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
-  const [cashAmount, setCashAmount] = useState(0);
   const [isPortfolioLoaded, setIsPortfolioLoaded] = useState(false);
-  const didSavePortfolioRef = useRef(false);
   const [quotes, setQuotes] = useState<QuoteMap>({});
   const [isRefreshingQuotes, setIsRefreshingQuotes] = useState(false);
   const [quotesUpdatedAt, setQuotesUpdatedAt] = useState<Date | null>(null);
@@ -102,17 +98,15 @@ export default function DashboardPage() {
       try {
         setIsLoading(true);
         setError("");
-        const [assetsData, portfolioData, groupsData, quotesData, riskData] =
+        const [assetsData, groupsData, quotesData, riskData] =
           await Promise.all([
             fetchAssets(),
-            fetchPortfolioState(),
             fetchGroups().catch(() => [] as AssetGroup[]),
             fetchQuotes().catch(() => ({} as QuoteMap)),
             fetchPortfolioRisk().catch(() => null),
           ]);
         setAssets(assetsData.map(normalizeAsset));
         setGroups(groupsData);
-        setCashAmount(portfolioData.cashAmount);
         setQuotes(quotesData);
         setQuotesUpdatedAt(new Date());
         setRiskMetrics(riskData);
@@ -164,7 +158,6 @@ export default function DashboardPage() {
     () => applyQuotesToAssets(assets, quotes),
     [assets, quotes]
   );
-  const totalCash = Math.max(0, cashAmount);
 
   useEffect(() => {
     if (!isPortfolioLoaded) return;
@@ -176,32 +169,6 @@ export default function DashboardPage() {
 
     return () => window.clearTimeout(timer);
   }, [assets, isPortfolioLoaded, refreshRiskMetrics]);
-
-  useEffect(() => {
-    if (!isPortfolioLoaded || isAuthLoading || !currentUser) return;
-
-    if (!didSavePortfolioRef.current) {
-      didSavePortfolioRef.current = true;
-      return;
-    }
-
-    const timer = window.setTimeout(async () => {
-      try {
-        await savePortfolioState({ cashAmount });
-      } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Failed to save portfolio.";
-        setError(message);
-      }
-    }, 400);
-
-    return () => window.clearTimeout(timer);
-  }, [
-    cashAmount,
-    currentUser,
-    isAuthLoading,
-    isPortfolioLoaded,
-  ]);
 
   async function handleAddAsset(asset: NewAsset) {
     try {
@@ -358,8 +325,6 @@ export default function DashboardPage() {
         <PortfolioCard
           assets={assetsWithPrices}
           quotes={quotes}
-          cashAmount={cashAmount}
-          onCashAmountChange={setCashAmount}
         />
 
         <ReturnVolatilityCard
@@ -370,7 +335,6 @@ export default function DashboardPage() {
         <AllocationChart
           allAssets={assetsWithPrices}
           groups={groups}
-          cashAmount={totalCash}
         />
 
         <AssetTable

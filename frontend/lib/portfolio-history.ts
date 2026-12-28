@@ -1,5 +1,4 @@
 import { listAssets } from "@/lib/assets-store";
-import { getPortfolioState } from "@/lib/portfolio-store";
 import {
   alignSeriesToDates,
   getCryptoDailyCloses,
@@ -38,23 +37,16 @@ export async function buildPortfolioHistory(
   userId: string,
   range: HistoryRange
 ): Promise<PortfolioHistoryResult> {
-  const [assets, portfolio] = await Promise.all([
-    listAssets(userId),
-    getPortfolioState(userId),
-  ]);
+  const assets = await listAssets(userId);
 
   const { fromMs, toMs, days } = getRangeWindow(range);
   const dates = enumerateDates(fromMs, toMs);
-  const fixedCash = portfolio.cashAmount;
 
   if (assets.length === 0) {
     return {
       range,
-      points: dates.map((date) => ({ date, value: fixedCash })),
-        warning:
-          fixedCash > 0
-            ? undefined
-            : "No holdings yet — chart is empty.",
+      points: dates.map((date) => ({ date, value: 0 })),
+      warning: "No holdings yet — chart is empty.",
     };
   }
 
@@ -105,7 +97,7 @@ export async function buildPortfolioHistory(
         holdings += close * item.asset.quantity;
       }
     }
-    return { date, value: holdings + fixedCash };
+    return { date, value: holdings };
   });
 
   return {

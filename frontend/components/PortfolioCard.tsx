@@ -1,8 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  computeTotalAssets,
-  sumAssetMarketValue,
-} from "@/lib/asset-categories";
+import { sumAssetMarketValue } from "@/lib/asset-categories";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import type { Asset } from "@/types/asset";
 import type { QuoteMap } from "@/lib/api/quotes";
@@ -10,8 +7,6 @@ import type { QuoteMap } from "@/lib/api/quotes";
 type PortfolioCardProps = {
   assets: Asset[];
   quotes: QuoteMap;
-  cashAmount: number;
-  onCashAmountChange: (value: number) => void;
 };
 
 type StackedBarSegment = {
@@ -133,42 +128,9 @@ function StackedBar({
   );
 }
 
-function MoneyInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <label className="flex items-center gap-2 text-sm text-[var(--muted)]">
-      {label}
-      <input
-        type="number"
-        min="0"
-        value={value === 0 ? "" : String(value)}
-        onChange={(e) => {
-          const next = e.target.value;
-          if (next === "") {
-            onChange(0);
-            return;
-          }
-          const parsed = Number(next);
-          if (Number.isFinite(parsed)) onChange(Math.max(0, parsed));
-        }}
-        className="w-32 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[var(--foreground)]"
-      />
-    </label>
-  );
-}
-
 export default function PortfolioCard({
   assets,
   quotes,
-  cashAmount,
-  onCashAmountChange,
 }: PortfolioCardProps) {
   const { t } = useI18n();
   const pricedAssets = useMemo(
@@ -180,8 +142,7 @@ export default function PortfolioCard({
     [assets, quotes]
   );
 
-  const totalAssets = computeTotalAssets(pricedAssets, cashAmount);
-  const totalCash = Math.max(0, cashAmount);
+  const totalAssets = sumAssetMarketValue(pricedAssets);
 
   const costAssets = pricedAssets.filter((asset) => asset.type !== "Crypto");
   const totalCost = costAssets.reduce(
@@ -216,18 +177,9 @@ export default function PortfolioCard({
 
   return (
     <section className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-md">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <h2 className="text-2xl font-semibold text-[var(--accent)]">
-          {t("summaryTitle")}
-        </h2>
-        <div className="flex flex-wrap items-center gap-3">
-          <MoneyInput
-            label={t("cash")}
-            value={cashAmount}
-            onChange={onCashAmountChange}
-          />
-        </div>
-      </div>
+      <h2 className="mb-6 text-2xl font-semibold text-[var(--accent)]">
+        {t("summaryTitle")}
+      </h2>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
@@ -307,12 +259,6 @@ export default function PortfolioCard({
                 percentage: pct(cryptoValue),
                 colorClassName: "bg-yellow-500",
                 amount: cryptoValue,
-              },
-              {
-                label: t("cash"),
-                percentage: pct(totalCash),
-                colorClassName: "bg-yellow-700",
-                amount: totalCash,
               },
             ]}
           />

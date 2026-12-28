@@ -205,7 +205,7 @@ export async function maybePurgeSymbolMarketData(
   symbol: string
 ): Promise<boolean> {
   const normalized = symbol.trim().toUpperCase();
-  if (!normalized || normalized.startsWith("CASH-")) return false;
+  if (!normalized) return false;
 
   const remaining = await prisma.asset.count({
     where: { symbol: normalized },

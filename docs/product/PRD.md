@@ -34,7 +34,6 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 |-------------|--------|
 | Account registration, login, password reset by email | Done |
 | Add / edit / delete holdings (Stock, ETF, Crypto) with symbol search | Done |
-| Record cash amounts | Done |
 | Group holdings into custom groups | Done |
 
 ### 2. Visualization
@@ -62,7 +61,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 | Requirement | Status |
 |-------------|--------|
 | Streaming chat panel on the dashboard | Done |
-| Context: holdings, allocation, cash, groups, live quotes | Done |
+| Context: holdings, allocation, groups, live quotes | Done |
 | Context: stored market history and features | **Not yet** — see [roadmap](roadmap.md) |
 | Answers in the user's UI language | Done |
 

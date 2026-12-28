@@ -39,7 +39,6 @@ export const zh = {
   loadingSession: "載入登入狀態...",
 
   summaryTitle: "總覽",
-  cash: "現金",
   totalAssetsValue: "總資產價值",
   dailyPnl: "當日損益",
   unrealizedPnl: "未實現損益",
@@ -163,7 +162,7 @@ export const zh = {
   advisorSuggestion1: "分析我的資產配置是否合理",
   advisorSuggestion2: "哪些持股表現最好？哪些需要關注？",
   advisorSuggestion3: "我的投資組合風險分散程度如何？",
-  advisorSuggestion4: "我的現金比例是否合適？",
+  advisorSuggestion4: "我的持股是否過度集中在某一檔？",
   advisorInputPlaceholder: "詢問你的投資組合…",
   advisorSend: "送出",
   advisorThinking: "思考中…",

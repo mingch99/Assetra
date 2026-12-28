@@ -2,7 +2,6 @@ import type {
   PortfolioAsset,
   PortfolioBasket,
   PortfolioMetrics,
-  PortfolioState,
   QuoteMap,
 } from "@/ai-agent/types";
 
@@ -33,18 +32,15 @@ export function getEffectivePrice(asset: PortfolioAsset) {
 
 export function computePortfolioMetrics(
   assets: PortfolioAsset[],
-  portfolio: PortfolioState,
   quotes: QuoteMap = {},
   baskets: PortfolioBasket[] = []
 ): PortfolioMetrics {
-  const { cashAmount } = portfolio;
-
   const assetsWithLivePrices = assets.map((asset) => {
     const live = quotes[asset.symbol.trim().toUpperCase()];
     return live ? { ...asset, currentPrice: live.price } : asset;
   });
 
-  const totalMarketValue = assetsWithLivePrices.reduce(
+  const totalAssets = assetsWithLivePrices.reduce(
     (sum, asset) => sum + getEffectivePrice(asset) * asset.quantity,
     0
   );
@@ -52,8 +48,7 @@ export function computePortfolioMetrics(
     (sum, asset) => sum + asset.avgCost * asset.quantity,
     0
   );
-  const totalAssets = totalMarketValue + cashAmount;
-  const unrealizedPnL = totalMarketValue - totalCostBasis;
+  const unrealizedPnL = totalAssets - totalCostBasis;
   const unrealizedReturnPct =
     totalCostBasis === 0 ? 0 : (unrealizedPnL / totalCostBasis) * 100;
 
@@ -117,8 +112,6 @@ export function computePortfolioMetrics(
   });
 
   return {
-    cashAmount,
-    totalMarketValue,
     totalCostBasis,
     totalAssets,
     unrealizedPnL,
@@ -130,7 +123,6 @@ export function computePortfolioMetrics(
     stockAllocationPct: pct(stockValue),
     etfAllocationPct: pct(etfValue),
     cryptoAllocationPct: pct(cryptoValue),
-    cashAllocationPct: pct(cashAmount),
     cryptoBuckets,
     baskets,
     assets: assetMetrics.sort((a, b) => b.marketValue - a.marketValue),

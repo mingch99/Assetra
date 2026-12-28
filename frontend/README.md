@@ -39,7 +39,7 @@ frontend/
 | Route | Contents |
 |-------|----------|
 | `/` | Login / register |
-| `/dashboard` | `PortfolioCard` (totals, cash), `ReturnVolatilityCard`, `AllocationChart`, `AssetTable` (holdings, groups), `AgentChatWidget` |
+| `/dashboard` | `PortfolioCard` (totals), `ReturnVolatilityCard`, `AllocationChart`, `AssetTable` (holdings, groups), `AgentChatWidget` |
 | `/forgot-password`, `/reset-password` | Password reset flow |
 
 ---
@@ -48,7 +48,7 @@ frontend/
 
 | Component | Role |
 |-----------|------|
-| `PortfolioCard` | Total assets, P&L, allocation; edit cash |
+| `PortfolioCard` | Total assets, P&L, allocation |
 | `AllocationChart` | Allocation by type, group or crypto bucket |
 | `ReturnVolatilityCard` | Portfolio return / volatility from stored market features |
 | `AssetTable` | Holdings list with live prices and P&L; hosts `AddAssetMenu` and `GroupManager` |
@@ -72,7 +72,6 @@ All routes except auth entry points require a session cookie and return `{ data 
 | `/api/assets` | GET, POST | List / create holdings |
 | `/api/assets/[id]` | GET, PUT, DELETE | Single holding |
 | `/api/groups`, `/api/groups/[id]` | CRUD | Asset groups |
-| `/api/portfolio` | GET, PUT | Cash amount |
 | `/api/portfolio/history?range=` | GET | Value history (`7d`, `30d`, `90d`, `ytd`, `1y`) |
 | `/api/portfolio/risk` | GET | Weighted return / volatility from `MarketFeature` |
 | `/api/quotes` | GET | Live quotes for the user's holdings |

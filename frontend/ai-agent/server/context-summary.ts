@@ -3,17 +3,15 @@ import type {
   PortfolioAsset,
   PortfolioBasket,
   PortfolioMetrics,
-  PortfolioState,
   QuoteMap,
 } from "@/ai-agent/types";
 
 export function buildContextSummary(
   assets: PortfolioAsset[],
-  portfolio: PortfolioState,
   quotes: QuoteMap = {},
   baskets: PortfolioBasket[] = []
 ): string {
-  const metrics = computePortfolioMetrics(assets, portfolio, quotes, baskets);
+  const metrics = computePortfolioMetrics(assets, quotes, baskets);
   return serializePortfolioMetrics(metrics);
 }
 
@@ -21,7 +19,6 @@ export function serializePortfolioMetrics(metrics: PortfolioMetrics): string {
   const summary = {
     overview: {
       totalAssets: round(metrics.totalAssets),
-      cash: round(metrics.cashAmount),
       unrealizedPnL: round(metrics.unrealizedPnL),
       unrealizedReturnPct: round(metrics.unrealizedReturnPct),
     },
@@ -29,7 +26,6 @@ export function serializePortfolioMetrics(metrics: PortfolioMetrics): string {
       stockPct: round(metrics.stockAllocationPct),
       etfPct: round(metrics.etfAllocationPct),
       cryptoPct: round(metrics.cryptoAllocationPct),
-      cashPct: round(metrics.cashAllocationPct),
       stockValue: round(metrics.stockValue),
       etfValue: round(metrics.etfValue),
       cryptoValue: round(metrics.cryptoValue),

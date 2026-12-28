@@ -34,7 +34,6 @@ model User {
   username         String?   @unique
   email            String    @unique
   passwordHash     String
-  cashAmount       Float     @default(0)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   lastLoginAt      DateTime?

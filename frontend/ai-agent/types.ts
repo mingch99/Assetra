@@ -21,10 +21,6 @@ export type PortfolioBasket = {
   costBasis: number;
 };
 
-export type PortfolioState = {
-  cashAmount: number;
-};
-
 export type QuoteMap = Record<
   string,
   { price: number; changePct?: number | null }
@@ -47,8 +43,6 @@ export type AssetMetric = {
 };
 
 export type PortfolioMetrics = {
-  cashAmount: number;
-  totalMarketValue: number;
   totalCostBasis: number;
   totalAssets: number;
   unrealizedPnL: number;
@@ -60,7 +54,6 @@ export type PortfolioMetrics = {
   stockAllocationPct: number;
   etfAllocationPct: number;
   cryptoAllocationPct: number;
-  cashAllocationPct: number;
   cryptoBuckets: {
     BTC: number;
     ETH: number;

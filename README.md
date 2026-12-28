@@ -2,7 +2,7 @@
 
 **Your whole financial picture in one place, with an AI agent that knows your portfolio.**
 
-Assetra is a personal finance dashboard that records your assets (stocks, ETFs, crypto, cash). Assetra values everything with live quotes and shows it as charts. Every trading day, a backend job stores market data (close, volume, returns, volatility) for every symbol you hold. That data and your holdings feed an AI agent that answers questions about your portfolio.
+Assetra is a personal finance dashboard that records your assets (stocks, ETFs, crypto). Assetra values everything with live quotes and shows it as charts. Every trading day, a backend job stores market data (close, volume, returns, volatility) for every symbol you hold. That data and your holdings feed an AI agent that answers questions about your portfolio.
 
 **Live demo:** [assetra-eight.vercel.app](https://assetra-eight.vercel.app)
 **Status:** MVP — core tracking, charts, daily market data pipeline and AI agent are live.

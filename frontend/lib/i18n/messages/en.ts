@@ -42,7 +42,6 @@ export const en = {
 
   // Summary
   summaryTitle: "Summary",
-  cash: "Cash",
   totalAssetsValue: "Total Assets Value",
   dailyPnl: "Daily P&L",
   unrealizedPnl: "Unrealized P&L",
@@ -172,7 +171,7 @@ export const en = {
   advisorSuggestion1: "Is my asset allocation reasonable?",
   advisorSuggestion2: "Which holdings performed best? Which need attention?",
   advisorSuggestion3: "How diversified is my portfolio risk?",
-  advisorSuggestion4: "Is my cash allocation appropriate?",
+  advisorSuggestion4: "Is my portfolio too concentrated in one holding?",
   advisorInputPlaceholder: "Ask about your portfolio…",
   advisorSend: "Send",
   advisorThinking: "Thinking…",

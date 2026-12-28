@@ -104,8 +104,3 @@ export function buildGroupedAllocationItems(
 
   return items;
 }
-
-/** Total assets = market value of all holdings + cash. */
-export function computeTotalAssets(assets: Asset[], cashAmount: number) {
-  return sumAssetMarketValue(assets) + cashAmount;
-}

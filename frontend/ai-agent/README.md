@@ -42,8 +42,8 @@ AgentChatWidget → sendAgentMessage (client/)
 
 | Section | Contents |
 |---------|----------|
-| `overview` | Total assets, cash, unrealized P&L |
-| `allocation` | Stock / ETF / crypto / cash percentages and values |
+| `overview` | Total assets, unrealized P&L |
+| `allocation` | Stock / ETF / crypto percentages and values |
 | `cryptoBuckets` | BTC / ETH / stablecoins / altcoins |
 | `baskets` | Market value and cost basis of the user's groups |
 | `holdings` | Per holding: quantity, avg cost, current price, market value, allocation, P&L, daily change |
