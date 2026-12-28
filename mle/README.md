@@ -14,6 +14,9 @@ sync_prices.py  ── Yahoo Finance (yfinance) ──▶  DailyMarketPrice   (O
 compute_market_features.py  ─────────────────▶  MarketFeature      (MA20, returns, volatility)
         │
         ▼
+sync_profiles.py  ── Yahoo Finance (yfinance) ──▶  SymbolProfile      (sector per stock)
+        │
+        ▼
 GET /api/portfolio/risk      →  dashboard return / volatility card
 GET /api/portfolio/backtest  →  dashboard 1-year backtest (DailyMarketPrice only)
 (next) AI advisor context
@@ -24,7 +27,7 @@ GET /api/portfolio/backtest  →  dashboard 1-year backtest (DailyMarketPrice on
 | **Yahoo Finance** (this pipeline) | Full daily OHLCV history |
 | **Finnhub** (app) | Live quotes and symbol search only; never writes market data ([ADR 0003](../docs/decisions/0003-single-feature-writer.md)) |
 
-Both tables are shared across users and keyed by `(symbol, date)`. Re-runs upsert, so running every day is safe.
+All three tables are shared across users. Prices and features are keyed by `(symbol, date)`, profiles by `symbol`. Re-runs upsert, so running every day is safe.
 
 ## Layout
 
@@ -36,7 +39,8 @@ mle/
 ├── scripts/
 │   ├── price_db.py           # .env loading, Yahoo fetch, upsert, load portfolio symbols
 │   ├── sync_prices.py        # CLI: symbols → Yahoo → DailyMarketPrice
-│   └── compute_market_features.py  # CLI: DailyMarketPrice → MarketFeature
+│   ├── compute_market_features.py  # CLI: DailyMarketPrice → MarketFeature
+│   └── sync_profiles.py      # CLI: held stocks → Yahoo sector → SymbolProfile
 └── tests/                    # unit tests, no network or DB
 ```
 
@@ -90,6 +94,14 @@ Price `P` = `adjClose` when present, else `close`. Windows are in **trading days
 
 Values stay `NULL` until the window is full. This script is the only place the formulas exist; the app reads `MarketFeature`.
 
+## Sync sectors
+
+```bash
+python scripts/sync_profiles.py
+```
+
+Stores Yahoo's sector for every held stock. Only stocks with no stored sector, or one older than 90 days, are requested. ETFs are skipped. A stock Yahoo has no sector for gets no row and is retried on the next run. Why Yahoo: [ADR 0006](../docs/decisions/0006-sectors-from-yahoo.md).
+
 ## Tests & CI
 
 ```bash
@@ -99,7 +111,7 @@ pytest
 
 Tests cover backfill selection, Yahoo row parsing (mocked), feature math and sync target resolution. They never call Yahoo.
 
-`tests/test_etl_postgres.py` runs both scripts against a real Postgres: rerun, partial failure, split and outage. It is skipped unless `TEST_DATABASE_URL` is set, and it creates and drops its own database, so any local server works:
+`tests/test_etl_postgres.py` and `tests/test_sync_profiles.py` run the scripts against a real Postgres: rerun, partial failure, split and outage. They are skipped unless `TEST_DATABASE_URL` is set, and they create and drop their own database, so any local server works:
 
 ```bash
 docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=postgres postgres:17
@@ -110,7 +122,7 @@ CI: [`.github/workflows/mle-ci.yml`](../.github/workflows/mle-ci.yml) runs `pyte
 
 ## Schedule
 
-[`.github/workflows/sync-daily-prices.yml`](../.github/workflows/sync-daily-prices.yml) runs **weekdays 22:00 UTC** (after US close): `sync_prices.py --period 5d`, then `compute_market_features.py`. It can also be triggered manually from the Actions tab. Choose `2y` there to rewrite the stored history of every symbol.
+[`.github/workflows/sync-daily-prices.yml`](../.github/workflows/sync-daily-prices.yml) runs **weekdays 22:00 UTC** (after US close): `sync_prices.py --period 5d`, then `compute_market_features.py`, then `sync_profiles.py`. It can also be triggered manually from the Actions tab. Choose `2y` there to rewrite the stored history of every symbol.
 
 Requires repository secret `DATABASE_URL` (Neon pooled URL, same as the app). Without it the job fails.
 
@@ -133,6 +145,7 @@ LIMIT 50;
 - [x] Yahoo fetch + upsert into `DailyMarketPrice`
 - [x] Auto-discover symbols from `Asset` + weekday cron
 - [x] `MarketFeature`: MA20, 7d / 30d / YTD / 1Y returns and volatility
+- [x] `SymbolProfile`: sector per stock
 - [x] Unit tests + CI
 - [x] Portfolio risk API + dashboard card (`/api/portfolio/risk`)
 - [ ] Feed features to the AI advisor

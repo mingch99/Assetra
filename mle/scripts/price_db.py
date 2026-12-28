@@ -116,6 +116,12 @@ def fetch_daily_rows(symbol: str, period: str) -> list[dict]:
     return list(rows.values())
 
 
+def fetch_sector(symbol: str) -> str | None:
+    """Yahoo's sector (one of 11, e.g. "Technology"), or None if Yahoo doesn't give one."""
+    sector = yf.Ticker(yahoo_symbol(symbol)).info.get("sector")
+    return sector.strip() or None if isinstance(sector, str) else None
+
+
 # Upsert DailyMarketPrice [Load]
 def upsert_rows(store_symbol: str, rows: list[dict], database_url: str | None = None) -> int:
     if not rows:

@@ -72,9 +72,10 @@ There is no separate backend service: the Next.js route handlers are the API.
 1. GitHub Actions runs weekdays at 22:00 UTC.
 2. `sync_prices.py --period 5d` reads distinct symbols from `Asset` plus the benchmark (SPY), fetches Yahoo OHLCV (`2y` for symbols with fewer than 251 stored bars, or when a split / dividend changed past adjusted prices), upserts `DailyMarketPrice` on `(symbol, date)`.
 3. `compute_market_features.py` recomputes `MarketFeature` from all stored bars.
-4. When a symbol is no longer held by anyone, the app deletes its rows (`maybePurgeSymbolMarketData`).
+4. `sync_profiles.py` stores the sector of held stocks in `SymbolProfile`, if it is missing or older than 90 days.
+5. When a symbol is no longer held by anyone, the app deletes its rows (`maybePurgeSymbolMarketData`).
 
-Market tables are **shared across users** — one row per symbol per day.
+Market tables are **shared across users**: one row per symbol per day, or per symbol for `SymbolProfile`.
 
 ### 4. AI advisor
 
@@ -99,13 +100,14 @@ User ─┬─< Asset >── AssetGroup
 
 DailyMarketPrice   (symbol, date)  shared
 MarketFeature      (symbol, date)  shared
+SymbolProfile      (symbol)        shared
 ```
 
 ---
 
 ## One writer for market data
 
-Only `mle/` (Python) inserts or updates `DailyMarketPrice` and `MarketFeature`, and the feature formulas exist only in `mle/scripts/compute_market_features.py`. The app reads both tables; its only write is deleting rows for symbols nobody holds. Why: [ADR 0003](../decisions/0003-single-feature-writer.md).
+Only `mle/` (Python) inserts or updates `DailyMarketPrice`, `MarketFeature` and `SymbolProfile`, and the feature formulas exist only in `mle/scripts/compute_market_features.py`. The app reads them; its only write is deleting rows for symbols nobody holds. Why: [ADR 0003](../decisions/0003-single-feature-writer.md).
 
 ---
 

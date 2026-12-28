@@ -40,3 +40,9 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/compute_market_features.py
+
+      # Last on purpose: prices and features are already saved if this fails.
+      - name: Sync stock sectors into SymbolProfile
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/sync_profiles.py

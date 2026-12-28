@@ -70,7 +70,7 @@ HHI (Herfindahl-Hirschman Index) goes up when money is in fewer stocks. A portfo
 **Question it answers:** is the money in one industry?
 
 - **Formula:** sum of weights per industry.
-- **Source:** the company's industry from Finnhub, stored per symbol. The available field and its limits still have to be confirmed before this is built.
+- **Source:** Yahoo's sector, one of 11 such as Technology or Healthcare, stored per symbol in `SymbolProfile` ([ADR 0006](../decisions/0006-sectors-from-yahoo.md)).
 - **ETFs** are one separate group called "ETF". Assetra doesn't look inside them.
 - **When it misleads:** a portfolio of technology ETFs shows as "ETF", not as technology.
 
