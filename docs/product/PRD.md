@@ -20,7 +20,7 @@ Give an individual investor **one place to see their full financial position** a
 
 ## Target user
 
-Individual investors holding a mix of US stocks, ETFs and crypto who want a consolidated view and plain-language analysis.
+Individual investors in the US and Taiwan who hold US stocks and ETFs and want a consolidated view and plain-language analysis.
 
 **Not targeting:** day traders, professional portfolio managers, users looking for buy/sell signals.
 
@@ -33,7 +33,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 | Requirement | Status |
 |-------------|--------|
 | Account registration, login, password reset by email | Done |
-| Add / edit / delete holdings (Stock, ETF, Crypto) with symbol search | Done |
+| Add / edit / delete holdings (Stock, ETF) with symbol search | Done |
 | Group holdings into custom groups | Done |
 
 ### 2. Visualization
@@ -41,7 +41,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 | Requirement | Status |
 |-------------|--------|
 | Summary: total assets, unrealized P&L | Done |
-| Allocation chart (by type, group, crypto bucket) | Done |
+| Allocation chart (by type, group) | Done |
 | Portfolio value over time (7d / 30d / 90d / YTD / 1Y) | Built (`PortfolioValueChart` + `/api/portfolio/history`), **not yet rendered on the dashboard** |
 | Return and volatility card (7d / 30d / YTD / 1Y) | Done |
 | English / 中文 UI | Done |
@@ -74,6 +74,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 - Transaction-level history (cost basis comes from user input or the broker)
 - Budgeting and expense tracking
 - Non-US equities or non-USD currencies
+- Crypto and other holdings without a reliable cost basis ([ADR 0004](../decisions/0004-stocks-and-etfs-only.md))
 - Native mobile apps
 - Payments / subscriptions
 
@@ -92,7 +93,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 
 | Term | Meaning |
 |------|---------|
-| **Holding / Asset** | A position the user owns (Stock, ETF, or Crypto) |
+| **Holding / Asset** | A position the user owns (Stock or ETF) |
 | **Group** | User-defined bundle of holdings |
 | **DailyMarketPrice** | One stored daily bar (OHLCV) per symbol per date |
 | **MarketFeature** | Features derived from daily bars (MA20, returns, volatility) per symbol per date |

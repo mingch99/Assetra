@@ -71,18 +71,13 @@ function weightedMetric(
 export async function computePortfolioRisk(
   holdings: HoldingInput[]
 ): Promise<PortfolioRiskMetrics> {
-  const marketHoldings = holdings.filter(
-    (asset) =>
-      asset.type === "Stock" || asset.type === "ETF" || asset.type === "Crypto"
-  );
-
-  if (marketHoldings.length === 0) {
+  if (holdings.length === 0) {
     return emptyMetrics();
   }
 
   const symbols = [
     ...new Set(
-      marketHoldings.map((asset) => asset.symbol.trim().toUpperCase())
+      holdings.map((asset) => asset.symbol.trim().toUpperCase())
     ),
   ];
 
@@ -113,7 +108,7 @@ export async function computePortfolioRisk(
   const missingSymbols: string[] = [];
   const weightedRows: Array<{ value: number; feature: FeatureSnapshot }> = [];
 
-  for (const asset of marketHoldings) {
+  for (const asset of holdings) {
     const symbol = asset.symbol.trim().toUpperCase();
     const value = getMarketValue(asset);
     if (!(value > 0)) continue;

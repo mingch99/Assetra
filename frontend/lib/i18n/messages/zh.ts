@@ -47,15 +47,12 @@ export const zh = {
   stocks: "股票",
   etf: "ETF",
   etfs: "ETF",
-  crypto: "加密貨幣",
 
   // Allocation
   allocationTitle: "配置",
   allAssets: "全部資產",
   noDataToDisplay: "目前沒有可顯示的資料。",
   others: "其他",
-  altcoins: "山寨幣",
-  usd: "USD",
 
   // Return & volatility
   returnVolTitle: "報酬與波動",
@@ -99,14 +96,13 @@ export const zh = {
   addAssetMenu: "新增持倉",
   closeForm: "關閉表單",
   instrument: "標的",
-  searchInstruments: "搜尋股票、ETF 或加密貨幣",
+  searchInstruments: "搜尋股票或 ETF",
   searching: "搜尋中...",
   searchNotFound: "找不到結果",
   position: "數量",
   enterPosition: "輸入數量",
   avgPrice: "平均成本",
   enterAvgPrice: "輸入平均成本",
-  cryptoQuantityOnly: "加密貨幣只需輸入數量，價值以即時報價計算。",
   addAsset: "新增資產",
   selectInstrument: "請從下拉選單選擇正確的資產代號。",
   positionMustBePositive: "數量必須大於 0。",

@@ -5,27 +5,6 @@ import type {
   QuoteMap,
 } from "@/ai-agent/types";
 
-const USD_STABLECOINS = new Set([
-  "USDT",
-  "USDC",
-  "USDE",
-  "DAI",
-  "FDUSD",
-  "TUSD",
-  "USDP",
-  "BUSD",
-  "USD1",
-  "PYUSD",
-]);
-
-function classifyCrypto(symbol: string) {
-  const normalized = symbol.trim().toUpperCase();
-  if (normalized === "BTC") return "BTC" as const;
-  if (normalized === "ETH") return "ETH" as const;
-  if (USD_STABLECOINS.has(normalized)) return "USD" as const;
-  return "Altcoins" as const;
-}
-
 export function getEffectivePrice(asset: PortfolioAsset) {
   return asset.currentPrice > 0 ? asset.currentPrice : asset.avgCost;
 }
@@ -58,25 +37,11 @@ export function computePortfolioMetrics(
   const etfValue = assetsWithLivePrices
     .filter((asset) => asset.type === "ETF")
     .reduce((sum, asset) => sum + getEffectivePrice(asset) * asset.quantity, 0);
-  const cryptoValue = assetsWithLivePrices
-    .filter((asset) => asset.type === "Crypto")
-    .reduce((sum, asset) => sum + getEffectivePrice(asset) * asset.quantity, 0);
 
   const basketsValue = baskets.reduce((sum, basket) => sum + basket.marketValue, 0);
 
   const pct = (value: number) =>
     totalAssets === 0 ? 0 : (value / totalAssets) * 100;
-
-  const cryptoBuckets = {
-    BTC: 0,
-    ETH: 0,
-    USD: 0,
-    Altcoins: 0,
-  };
-  for (const asset of assetsWithLivePrices.filter((item) => item.type === "Crypto")) {
-    const key = classifyCrypto(asset.symbol);
-    cryptoBuckets[key] += getEffectivePrice(asset) * asset.quantity;
-  }
 
   const symbolToBasket = new Map<string, string>();
   for (const basket of baskets) {
@@ -118,12 +83,9 @@ export function computePortfolioMetrics(
     unrealizedReturnPct,
     stockValue,
     etfValue,
-    cryptoValue,
     basketsValue,
     stockAllocationPct: pct(stockValue),
     etfAllocationPct: pct(etfValue),
-    cryptoAllocationPct: pct(cryptoValue),
-    cryptoBuckets,
     baskets,
     assets: assetMetrics.sort((a, b) => b.marketValue - a.marketValue),
   };

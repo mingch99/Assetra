@@ -2,12 +2,10 @@
 Shared helpers for Yahoo → DailyMarketPrice ingestion.
 ETL pipeline: Extract, Transform, Load.
 
-從資料庫找出使用者持有的資產代號，轉換成 Yahoo Finance 能理解的 ticker，抓取歷史價格，清理格式，最後寫回 PostgreSQL。
+從資料庫找出使用者持有的資產代號，向 Yahoo Finance 抓取歷史價格，清理格式，最後寫回 PostgreSQL。
 Asset Table
    ↓
 load_portfolio_symbols()
-   ↓
-yahoo_ticker_for()
    ↓
 fetch_daily_rows()
    ↓
@@ -62,19 +60,9 @@ def new_id() -> str:
     return f"dmp_{secrets.token_hex(12)}"  # dmp mean DailyMarketPrice
 
 
-# Transform Asset.symbol → Yahoo Finance ticker.
-# Crypto symbols from CoinGecko are stored as BTC/ETH/...; Yahoo needs BTC-USD.
-# asset_type comes from Asset.type on portfolio sync — required for the -USD suffix.
-def yahoo_ticker_for(symbol: str, asset_type: str | None = None) -> str:
-    symbol = symbol.upper().strip()
-    if asset_type == "Crypto":
-        return f"{symbol}-USD"
-    return symbol
-
-
 # Fetch daily rows from Yahoo Finance [Extract]
-def fetch_daily_rows(yahoo_symbol: str, period: str) -> list[dict]:
-    history = yf.Ticker(yahoo_symbol).history(period=period, auto_adjust=False)
+def fetch_daily_rows(symbol: str, period: str) -> list[dict]:
+    history = yf.Ticker(symbol).history(period=period, auto_adjust=False)
     if history.empty:
         return []
 
@@ -164,19 +152,18 @@ def upsert_rows(store_symbol: str, rows: list[dict], database_url: str | None = 
 
 
 # 從Asset Table取得所有Symbol，目的是要把Symbol餵給Yahoo Finance取得所有Symbol的Daily Market Price [Extract]
-def load_portfolio_symbols(database_url: str | None = None) -> list[tuple[str, str]]:
-    """Return distinct (symbol, type) from Asset for Stock / ETF / Crypto."""
+def load_portfolio_symbols(database_url: str | None = None) -> list[str]:
+    """Return distinct symbols from Asset (US stocks and ETFs)."""
     url = database_url or require_database_url()
     with psycopg.connect(url) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT DISTINCT "symbol", "type"::text
+                SELECT DISTINCT "symbol"
                 FROM "Asset"
-                WHERE "type" IN ('Stock', 'ETF', 'Crypto')
                 ORDER BY "symbol"
                 """
             )
-            # row: (symbol, type)
+            # row: (symbol,)
             # fetchall() 用於獲取所有查詢結果
-            return [(row[0].upper().strip(), row[1]) for row in cur.fetchall()]
+            return [row[0].upper().strip() for row in cur.fetchall()]

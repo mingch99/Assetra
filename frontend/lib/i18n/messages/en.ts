@@ -50,15 +50,12 @@ export const en = {
   stocks: "Stocks",
   etf: "ETF",
   etfs: "ETFs",
-  crypto: "Crypto",
 
   // Allocation
   allocationTitle: "Allocation",
   allAssets: "All Assets",
   noDataToDisplay: "No data to display.",
   others: "Others",
-  altcoins: "Altcoins",
-  usd: "USD",
 
   // Return & volatility
   returnVolTitle: "Return & Volatility",
@@ -106,14 +103,13 @@ export const en = {
   addAssetMenu: "Add holdings",
   closeForm: "Close Form",
   instrument: "Instrument",
-  searchInstruments: "Search stocks, ETFs or crypto",
+  searchInstruments: "Search stocks or ETFs",
   searching: "Searching...",
   searchNotFound: "Search not found",
   position: "Position",
   enterPosition: "Enter position",
   avgPrice: "Avg. Price",
   enterAvgPrice: "Enter average price",
-  cryptoQuantityOnly: "Crypto only needs quantity; value uses live price.",
   addAsset: "Add Asset",
   selectInstrument: "Please select a valid instrument from the dropdown.",
   positionMustBePositive: "Position must be greater than 0.",

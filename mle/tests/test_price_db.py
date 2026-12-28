@@ -7,29 +7,9 @@ from unittest.mock import MagicMock, patch  # MagicMock 用於模擬物件，pat
 from price_db import (
     require_database_url,
     new_id,
-    yahoo_ticker_for,
     fetch_daily_rows,
     upsert_rows,
 )
-
-
-# type=Crypto → Yahoo "-USD"; otherwise keep symbol (stocks/ETFs / missing type).
-@pytest.mark.parametrize(
-    ("symbol", "asset_type", "expected"),
-    [
-        ("AAPL", "Stock", "AAPL"),
-        ("aapl", None, "AAPL"),
-        ("VOO", "ETF", "VOO"),
-        ("BTC", "Crypto", "BTC-USD"),
-        ("eth", "Crypto", "ETH-USD"),
-        ("XYZCOIN", "Crypto", "XYZCOIN-USD"),
-        ("BTC", None, "BTC"),  # no Asset.type → no suffix (CLI --symbols edge case)
-        ("  tsla  ", "Stock", "TSLA"),
-    ],
-)
-def test_yahoo_ticker_for(symbol: str, asset_type: str | None, expected: str) -> None:
-    # assert 的意思是我預期這個結果應該是這樣，如果不是，就代表測試失敗
-    assert yahoo_ticker_for(symbol, asset_type) == expected
 
 
 def test_new_id_prefix_and_uniqueness() -> None:

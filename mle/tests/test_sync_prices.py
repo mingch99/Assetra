@@ -8,18 +8,18 @@ from sync_prices import resolve_targets
 
 def test_resolve_targets_from_cli_list() -> None:
     assert resolve_targets("tsla, AAPL,,nvda") == [
-        ("TSLA", None),
-        ("AAPL", None),
-        ("NVDA", None),
+        "TSLA",
+        "AAPL",
+        "NVDA",
     ]
 
 
 def test_resolve_targets_from_portfolio() -> None:
     with patch(
         "sync_prices.load_portfolio_symbols",
-        return_value=[("BTC", "Crypto"), ("AAPL", "Stock")],
+        return_value=["AAPL", "VOO"],
     ):
-        assert resolve_targets(None) == [("BTC", "Crypto"), ("AAPL", "Stock")]
+        assert resolve_targets(None) == ["AAPL", "VOO"]
 
 
 def test_resolve_targets_exits_when_portfolio_empty() -> None:

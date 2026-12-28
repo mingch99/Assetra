@@ -13,7 +13,6 @@ datasource db {
 enum AssetType {
   Stock
   ETF
-  Crypto
 }
 
 enum AssetSource {

@@ -14,7 +14,7 @@ Domain logic for the app. Server-side modules are imported by route handlers in 
 | `activity.ts` | Server | Writes `UserActivity` events |
 | `assets-store.ts` | Server | Holding CRUD + payload validation; triggers market-data backfill / purge |
 | `groups-store.ts` | Server | Group CRUD |
-| `asset-categories.ts` | Shared | Market value, crypto buckets (BTC / ETH / stablecoins / altcoins), allocation slices |
+| `asset-categories.ts` | Shared | Market value, allocation slices |
 | `portfolio-history.ts` | Server | Rebuilds portfolio value over a range from current holdings × historical closes |
 | `prices/` | Server | Quotes and history from external APIs |
 | `market/` | Server | Stored market data: features, backfill, risk |
@@ -30,8 +30,7 @@ Domain logic for the app. Server-side modules are imported by route handlers in 
 |------|------|
 | `index.ts` | `getQuotesForAssets` — splits symbols by market, calls each source, merges; a failing source returns `{}` |
 | `finnhub.ts` | US equity quotes |
-| `coingecko.ts` | Crypto quotes; `SUPPORTED_CRYPTO` symbol → CoinGecko id map (only these coins are supported) |
-| `history.ts` | Daily closes for a range (Finnhub candles, CoinGecko market chart), forward-fill alignment |
+| `history.ts` | Daily closes for a range (Finnhub candles), forward-fill alignment |
 | `types.ts` | `Quote`, `QuoteMap`, `resolveMarket` |
 
 ## market/

@@ -25,17 +25,9 @@ export function serializePortfolioMetrics(metrics: PortfolioMetrics): string {
     allocation: {
       stockPct: round(metrics.stockAllocationPct),
       etfPct: round(metrics.etfAllocationPct),
-      cryptoPct: round(metrics.cryptoAllocationPct),
       stockValue: round(metrics.stockValue),
       etfValue: round(metrics.etfValue),
-      cryptoValue: round(metrics.cryptoValue),
       basketsValue: round(metrics.basketsValue),
-    },
-    cryptoBuckets: {
-      BTC: round(metrics.cryptoBuckets.BTC),
-      ETH: round(metrics.cryptoBuckets.ETH),
-      USD: round(metrics.cryptoBuckets.USD),
-      Altcoins: round(metrics.cryptoBuckets.Altcoins),
     },
     baskets: metrics.baskets.map((basket) => ({
       name: basket.name,

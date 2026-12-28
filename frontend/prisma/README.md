@@ -21,7 +21,7 @@ npx prisma studio                # browse data
 | `User` | Account | `email`, `passwordHash` |
 | `Session` | Login sessions | `token`, `expiresAt` |
 | `PasswordResetToken` | Reset flow | `tokenHash`, `expiresAt`, `usedAt` |
-| `Asset` | One holding | `symbol`, `type` (Stock / ETF / Crypto), `quantity`, `avgCost`, `currentPrice`, `source` (MANUAL), `groupId?` |
+| `Asset` | One holding | `symbol`, `type` (Stock / ETF), `quantity`, `avgCost`, `currentPrice`, `source` (MANUAL), `groupId?` |
 | `AssetGroup` | User-defined group | `name` |
 | `UserActivity` | Event log | `type` (REGISTER, LOGIN, DASHBOARD_VIEW, ASSET_*) |
 
@@ -36,7 +36,7 @@ Deleting a `User` cascades to everything above; deleting a group only un-groups 
 
 `MarketFeature` columns: `ma20`, `return7d`, `return30d`, `returnYtd`, `return1y`, `volatility7d`, `volatility30d`, `volatilityYtd`, `volatility1y`. Definitions in [`mle/README.md`](../../mle/README.md#compute-market-features).
 
-`symbol` matches `Asset.symbol` (e.g. `BTC`, not `BTC-USD`).
+`symbol` matches `Asset.symbol`.
 
 ---
 

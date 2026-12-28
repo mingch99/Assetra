@@ -1,11 +1,5 @@
-import type { AssetType } from "@/types/asset";
 import { prisma } from "@/lib/prisma";
-import {
-  getCryptoDailyCloses,
-  getRangeWindow,
-  getUsDailyCloses,
-} from "@/lib/prices/history";
-import { getCoinGeckoIdBySymbol } from "@/lib/prices/coingecko";
+import { getRangeWindow, getUsDailyCloses } from "@/lib/prices/history";
 import {
   computeMarketFeatures,
   newMarketRowId,
@@ -19,10 +13,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 function toDateOnly(value: Date | string): Date {
   const iso = typeof value === "string" ? value.slice(0, 10) : value.toISOString().slice(0, 10);
   return new Date(`${iso}T00:00:00.000Z`);
-}
-
-function isMarketType(type: AssetType): boolean {
-  return type === "Stock" || type === "ETF" || type === "Crypto";
 }
 
 async function needsHistoryBackfill(symbol: string): Promise<boolean> {
@@ -41,32 +31,19 @@ async function needsHistoryBackfill(symbol: string): Promise<boolean> {
   return spanDays < MIN_SPAN_DAYS;
 }
 
-async function fetchCloseSeries(
-  symbol: string,
-  type: AssetType
-): Promise<Map<string, number>> {
-  const { fromMs, toMs, days } = getRangeWindow("1y");
-
-  if (type === "Crypto") {
-    const coinId = getCoinGeckoIdBySymbol(symbol);
-    if (!coinId) {
-      console.warn(`[market] no CoinGecko id for ${symbol}`);
-      return new Map();
-    }
-    return getCryptoDailyCloses(coinId, days);
-  }
+async function fetchCloseSeries(symbol: string): Promise<Map<string, number>> {
+  const { fromMs, toMs } = getRangeWindow("1y");
 
   return getUsDailyCloses(symbol, fromMs, toMs);
 }
 
 async function upsertDailyCloses(
   symbol: string,
-  type: AssetType,
   series: Map<string, number>
 ): Promise<number> {
   if (series.size === 0) return 0;
 
-  const source = type === "Crypto" ? "coingecko" : "finnhub";
+  const source = "finnhub";
   let count = 0;
   for (const [dateKey, close] of series) {
     if (!(close > 0)) continue;
@@ -160,17 +137,14 @@ async function recomputeFeaturesForSymbol(symbol: string): Promise<number> {
 /**
  * Backfill ~1y daily prices when coverage is thin, then recompute MarketFeature.
  */
-export async function ensureSymbolHistory(
-  symbol: string,
-  type: AssetType
-): Promise<void> {
+export async function ensureSymbolHistory(symbol: string): Promise<void> {
   const normalized = symbol.trim().toUpperCase();
-  if (!normalized || !isMarketType(type)) return;
+  if (!normalized) return;
 
   try {
     if (await needsHistoryBackfill(normalized)) {
-      const series = await fetchCloseSeries(normalized, type);
-      const upserted = await upsertDailyCloses(normalized, type, series);
+      const series = await fetchCloseSeries(normalized);
+      const upserted = await upsertDailyCloses(normalized, series);
       console.info(
         `[market] backfilled ${normalized}: ${upserted} daily row(s)`
       );
@@ -186,11 +160,8 @@ export async function ensureSymbolHistory(
   }
 }
 
-export function scheduleEnsureSymbolHistory(
-  symbol: string,
-  type: AssetType
-): void {
-  void ensureSymbolHistory(symbol, type).catch((error) => {
+export function scheduleEnsureSymbolHistory(symbol: string): void {
+  void ensureSymbolHistory(symbol).catch((error) => {
     console.error(
       `[market] background ensure failed for ${symbol}`,
       error

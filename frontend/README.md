@@ -49,7 +49,7 @@ frontend/
 | Component | Role |
 |-----------|------|
 | `PortfolioCard` | Total assets, P&L, allocation |
-| `AllocationChart` | Allocation by type, group or crypto bucket |
+| `AllocationChart` | Allocation by type or group |
 | `ReturnVolatilityCard` | Portfolio return / volatility from stored market features |
 | `AssetTable` | Holdings list with live prices and P&L; hosts `AddAssetMenu` and `GroupManager` |
 | `AddAssetMenu` | Entry point for `AssetForm` (manual add with symbol search) |
@@ -75,7 +75,7 @@ All routes except auth entry points require a session cookie and return `{ data 
 | `/api/portfolio/history?range=` | GET | Value history (`7d`, `30d`, `90d`, `ytd`, `1y`) |
 | `/api/portfolio/risk` | GET | Weighted return / volatility from `MarketFeature` |
 | `/api/quotes` | GET | Live quotes for the user's holdings |
-| `/api/symbols/search?q=` | GET | US stock / ETF (Finnhub) and supported crypto search |
+| `/api/symbols/search?q=` | GET | US stock / ETF search (Finnhub) |
 | `/api/ai-agent/chat` | POST | Streaming AI advisor reply |
 
 ---
