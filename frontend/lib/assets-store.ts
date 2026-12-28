@@ -1,9 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { AssetType, NewAsset } from "@/types/asset";
-import {
-  maybePurgeSymbolMarketData,
-  scheduleEnsureSymbolHistory,
-} from "@/lib/market/symbol-lifecycle";
+import { maybePurgeSymbolMarketData } from "@/lib/market/symbol-lifecycle";
 
 type AssetUpdateInput = {
   name: string;
@@ -121,7 +118,8 @@ async function assertOwnedGroup(
 export async function createAsset(input: NewAsset, userId: string) {
   await assertOwnedGroup(userId, input.groupId);
 
-  const created = await prisma.asset.create({
+  // Price history and features for a new symbol come from the daily job in mle/ (ADR 0003).
+  return prisma.asset.create({
     data: {
       name: input.name,
       symbol: input.symbol,
@@ -134,9 +132,6 @@ export async function createAsset(input: NewAsset, userId: string) {
     },
     include: assetInclude,
   });
-
-  scheduleEnsureSymbolHistory(created.symbol);
-  return created;
 }
 
 export async function updateAsset(

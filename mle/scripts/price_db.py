@@ -151,6 +151,16 @@ def upsert_rows(store_symbol: str, rows: list[dict], database_url: str | None = 
     return len(payloads)
 
 
+# Count stored daily bars per symbol. Symbols without any rows are absent from the result.
+def load_bar_counts(database_url: str | None = None) -> dict[str, int]:
+    url = database_url or require_database_url()
+    with psycopg.connect(url) as conn:
+        rows = conn.execute(
+            'SELECT "symbol", COUNT(*) FROM "DailyMarketPrice" GROUP BY "symbol"'
+        ).fetchall()
+    return {symbol: count for symbol, count in rows}
+
+
 # 從Asset Table取得所有Symbol，目的是要把Symbol餵給Yahoo Finance取得所有Symbol的Daily Market Price [Extract]
 def load_portfolio_symbols(database_url: str | None = None) -> list[str]:
     """Return distinct symbols from Asset (US stocks and ETFs)."""

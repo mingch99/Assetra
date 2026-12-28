@@ -21,7 +21,7 @@ GET /api/portfolio/risk  →  dashboard return / volatility card
 | Source | Used for |
 |--------|----------|
 | **Yahoo Finance** (this pipeline) | Full daily OHLCV history |
-| **Finnhub** (app) | Live quotes; close-only backfill when a new symbol is added (see [system design](../docs/architecture/system-design.md#two-writers-for-market-data)) |
+| **Finnhub** (app) | Live quotes and symbol search only; never writes market data ([ADR 0003](../docs/decisions/0003-single-feature-writer.md)) |
 
 Both tables are shared across users and keyed by `(symbol, date)`. Re-runs upsert, so running every day is safe.
 
@@ -53,17 +53,14 @@ pip install -r requirements.txt
 ## Sync prices
 
 ```bash
-# All symbols in Asset; first run, fill a year of history
-python scripts/sync_prices.py --period 1y
-
-# Daily incremental (what the cron runs)
+# All symbols in Asset (what the cron runs); new symbols get full history automatically
 python scripts/sync_prices.py --period 5d
 
 # Explicit list
 python scripts/sync_prices.py --symbols TSLA,AAPL,NVDA --period 1y
 ```
 
-`--period` accepts any yfinance period (`5d`, `1mo`, `1y`, …).
+`--period` accepts any yfinance period (`5d`, `1mo`, `1y`, …). Symbols with fewer than 251 stored bars fetch `2y` instead, because `return1y` looks back 250 bars. This covers new holdings, and a failed backfill is retried on the next run.
 
 ## Compute market features
 
@@ -84,7 +81,7 @@ Price `P` = `adjClose` when present, else `close`. Windows are in **trading days
 | `volatility7d` / `30d` / `1y` | Sample std of daily returns over 7 / 30 / 250 days × √252 |
 | `volatilityYtd` | Same, over all daily returns since the first bar of the year |
 
-Values stay `NULL` until the window is full. The same math is implemented in TypeScript in `frontend/lib/market/features.ts`; change both together.
+Values stay `NULL` until the window is full. This script is the only place the formulas exist; the app reads `MarketFeature`.
 
 ## Tests & CI
 
@@ -93,7 +90,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-Tests cover ticker mapping, Yahoo row parsing (mocked), feature math and sync target resolution. They do not call Yahoo or Postgres.
+Tests cover backfill selection, Yahoo row parsing (mocked), feature math and sync target resolution. They do not call Yahoo or Postgres.
 
 CI: [`.github/workflows/mle-ci.yml`](../.github/workflows/mle-ci.yml) runs `pytest` on pushes / PRs touching `mle/**`.
 
