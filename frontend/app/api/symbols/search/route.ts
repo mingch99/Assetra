@@ -19,11 +19,20 @@ type FinnhubSearchResponse = {
 const FINNHUB_SEARCH_URL = "https://finnhub.io/api/v1/search";
 const MAX_RESULTS = 25;
 
+// Allowlist on purpose: Finnhub also returns warrants, rights, preferred shares and
+// other instruments, and a type we do not know should be missing rather than mislabeled.
+const FINNHUB_TYPE_TO_ASSET_TYPE: Partial<Record<string, AssetType>> = {
+  "Common Stock": "Stock",
+  // US-listed foreign companies: depositary receipts (TSM) and New York registry shares (ASML).
+  ADR: "Stock",
+  "NY Reg Shrs": "Stock",
+  REIT: "Stock",
+  ETP: "ETF",
+  ETF: "ETF",
+};
+
 function mapFinnhubType(type: string | undefined): AssetType | null {
-  // Finnhub labels many US-listed foreign companies (e.g. TSM) as ADR.
-  if (type === "Common Stock" || type === "ADR") return "Stock";
-  if (type === "ETP" || type === "ETF") return "ETF";
-  return null;
+  return FINNHUB_TYPE_TO_ASSET_TYPE[type ?? ""] ?? null;
 }
 
 async function searchUsInstruments(query: string): Promise<SymbolSearchResult[]> {
