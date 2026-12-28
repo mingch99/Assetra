@@ -159,17 +159,6 @@ export default function DashboardPage() {
     [assets, quotes]
   );
 
-  useEffect(() => {
-    if (!isPortfolioLoaded) return;
-
-    // New assets may still be backfilling 1y history in the background.
-    const timer = window.setTimeout(() => {
-      void refreshRiskMetrics();
-    }, 8000);
-
-    return () => window.clearTimeout(timer);
-  }, [assets, isPortfolioLoaded, refreshRiskMetrics]);
-
   async function handleAddAsset(asset: NewAsset) {
     try {
       const createdAsset = await createAsset(asset);
@@ -233,6 +222,7 @@ export default function DashboardPage() {
         )
       );
       setError("");
+      void refreshRiskMetrics();
     } catch (err) {
       if (previousAsset) {
         setAssets((prevAssets) =>

@@ -19,8 +19,23 @@ from price_db import (  # noqa: E402
     require_database_url,
     fetch_daily_rows,
     upsert_rows,
+    load_bar_counts,
     load_portfolio_symbols,
 )
+
+# return1y compares today with 250 bars ago, so the oldest window needs 251 bars.
+MIN_HISTORY_BARS = 251
+# "1y" returns about 250 bars, which can be one short. "2y" always covers the 1-year window.
+BACKFILL_PERIOD = "2y"
+
+
+def period_for(bar_count: int, period: str) -> str:
+    """Fetch full history when a symbol has too few bars, else the requested period.
+
+    Deciding from what is stored (not from an "is new" flag) means a failed or skipped
+    backfill is simply retried on the next run.
+    """
+    return BACKFILL_PERIOD if bar_count < MIN_HISTORY_BARS else period
 
 
 # Resolve symbols from CLI or portfolio.
@@ -56,7 +71,10 @@ def main() -> None:
     parser.add_argument(
         "--period",
         default="5d",
-        help="yfinance period (default: 5d). Use 5d for daily incremental sync.",
+        help=(
+            "yfinance period (default: 5d). Symbols with fewer than "
+            f"{MIN_HISTORY_BARS} stored bars always fetch {BACKFILL_PERIOD}."
+        ),
     )
     # --sleep 用於指定要睡眠的時間
     parser.add_argument(
@@ -81,6 +99,7 @@ def main() -> None:
     """
     database_url = require_database_url()  # require_database_url() 用於獲取資料庫 URL
     targets = resolve_targets(args.symbols)  # resolve_targets() 用於解析命令行參數
+    bar_counts = load_bar_counts(database_url)
 
     print(f"Syncing {len(targets)} symbol(s), period={args.period}")
     ok = 0
@@ -90,14 +109,15 @@ def main() -> None:
     # 遍歷所有Symbol，並取得Daily Market Price並存到DailyMarketPrice Table [ETL Pipeline]
     for symbol in targets:
         try:
-            rows = fetch_daily_rows(symbol, args.period)
+            period = period_for(bar_counts.get(symbol, 0), args.period)
+            rows = fetch_daily_rows(symbol, period)
             if not rows:
                 print(f"  SKIP {symbol}: no data")
                 failed += 1
                 continue
             count = upsert_rows(symbol, rows, database_url=database_url)
             print(
-                f"  OK   {symbol}: upserted {count} row(s)"
+                f"  OK   {symbol} (period={period}): upserted {count} row(s)"
             )
             ok += 1
             total_rows += count

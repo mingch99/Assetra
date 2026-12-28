@@ -45,7 +45,7 @@ There is no separate backend service: the Next.js route handlers are the API.
 
 1. User adds a holding (`POST /api/assets`).
 2. `lib/assets-store` writes the `Asset` row.
-3. `scheduleEnsureSymbolHistory` runs in the background: if the symbol has less than ~1 year of bars, it backfills daily closes from Finnhub and recomputes `MarketFeature`.
+3. A new symbol has no history yet. The next daily ETL run backfills it, and the return / volatility card covers it from then on.
 
 ### 2. Rendering the dashboard
 
@@ -59,7 +59,7 @@ There is no separate backend service: the Next.js route handlers are the API.
 ### 3. Daily market data (ETL)
 
 1. GitHub Actions runs weekdays at 22:00 UTC.
-2. `sync_prices.py --period 5d` reads distinct symbols from `Asset`, fetches Yahoo OHLCV, upserts `DailyMarketPrice` on `(symbol, date)`.
+2. `sync_prices.py --period 5d` reads distinct symbols from `Asset`, fetches Yahoo OHLCV (`2y` for symbols with fewer than 251 stored bars), upserts `DailyMarketPrice` on `(symbol, date)`.
 3. `compute_market_features.py` recomputes `MarketFeature` from all stored bars.
 4. When a symbol is no longer held by anyone, the app deletes its rows (`maybePurgeSymbolMarketData`).
 
@@ -92,14 +92,9 @@ MarketFeature      (symbol, date)  shared
 
 ---
 
-## Two writers for market data
+## One writer for market data
 
-| Writer | When | Source | Columns filled |
-|--------|------|--------|----------------|
-| `mle/` (Python) | Weekday cron | Yahoo Finance | Full OHLCV + volume |
-| `lib/market/symbol-lifecycle.ts` (TS) | A symbol is added | Finnhub | Close only (open = high = low = close, volume 0) |
-
-Both upsert on `(symbol, date)`, so the nightly Yahoo run overwrites backfilled rows with full bars once they fall inside its window. The feature math is implemented twice (`mle/scripts/compute_market_features.py` and `lib/market/features.ts`) and must stay consistent.
+Only `mle/` (Python) inserts or updates `DailyMarketPrice` and `MarketFeature`, and the feature formulas exist only in `mle/scripts/compute_market_features.py`. The app reads both tables; its only write is deleting rows for symbols nobody holds. Why: [ADR 0003](../decisions/0003-single-feature-writer.md).
 
 ---
 

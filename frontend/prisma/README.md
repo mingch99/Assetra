@@ -31,8 +31,8 @@ Deleting a `User` cascades to everything above; deleting a group only un-groups 
 
 | Model | Key | Written by |
 |-------|-----|-----------|
-| `DailyMarketPrice` | `(symbol, date)` | `mle/scripts/sync_prices.py` (Yahoo OHLCV) and `lib/market/symbol-lifecycle.ts` (close-only backfill) |
-| `MarketFeature` | `(symbol, date)` | `mle/scripts/compute_market_features.py` and `lib/market/symbol-lifecycle.ts` |
+| `DailyMarketPrice` | `(symbol, date)` | `mle/scripts/sync_prices.py` (Yahoo OHLCV) |
+| `MarketFeature` | `(symbol, date)` | `mle/scripts/compute_market_features.py` |
 
 `MarketFeature` columns: `ma20`, `return7d`, `return30d`, `returnYtd`, `return1y`, `volatility7d`, `volatility30d`, `volatilityYtd`, `volatility1y`. Definitions in [`mle/README.md`](../../mle/README.md#compute-market-features).
 
