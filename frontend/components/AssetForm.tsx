@@ -261,10 +261,12 @@ export default function AssetForm({
                       <button
                         key={`${asset.type}-${asset.symbol}`}
                         type="button"
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          handleSelectAsset(asset);
-                        }}
+                        // Keep focus on the input so its blur handler does not close the list.
+                        onMouseDown={(e) => e.preventDefault()}
+                        // Select on click, not mousedown: selecting unmounts this button, and the
+                        // parent's outside-click listener (mousedown) would then treat the removed
+                        // node as outside the form and close it.
+                        onClick={() => handleSelectAsset(asset)}
                         className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-[var(--surface-2)]"
                       >
                         <span>
