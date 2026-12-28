@@ -15,7 +15,7 @@
 | **Market data ETL** | Yahoo daily OHLCV → `DailyMarketPrice` → `MarketFeature`, weekday cron |
 | **History backfill** | The daily job fetches full history for new symbols; data purged when no longer held |
 | **AI advisor** | OpenAI streaming chat with portfolio context, EN / ZH |
-| **Quality** | MLE unit tests + CI |
+| **Quality** | Lint, type check and unit tests for the app, unit tests for the ETL, all run by CI on every PR |
 
 ---
 
@@ -24,7 +24,6 @@
 | Item | Why | Notes |
 |------|-----|-------|
 | **AI advisor reads market history** | This is what the daily data was collected for. Today the advisor only sees holdings and live quotes, so it can't answer "how volatile has my portfolio been this month?" | Add latest `MarketFeature` per holding and the portfolio risk snapshot to the context in `lib/integrations/ai-agent/portfolio-context-loader.ts` |
-| **Frontend CI** | No automated checks on the Next.js app | `npm run lint` + `tsc --noEmit` + `npm test` on push / PR |
 
 ---
 

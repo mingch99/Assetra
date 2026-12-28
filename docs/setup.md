@@ -28,6 +28,7 @@ Open [http://localhost:3000](http://localhost:3000), register an account, and yo
 | `npm run dev` | Dev server |
 | `npm run build` | `prisma generate` + `prisma migrate deploy` + `next build` |
 | `npm run lint` | ESLint |
+| `npm run typecheck` | `next typegen` + `tsc --noEmit` |
 | `npm test` | Unit tests (`lib/*.test.ts`) |
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:studio` | Browse tables in Prisma Studio |

@@ -106,7 +106,7 @@ docker run --rm -d -p 5433:5432 -e POSTGRES_PASSWORD=postgres postgres:17
 TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/postgres pytest
 ```
 
-CI: [`.github/workflows/mle-ci.yml`](../.github/workflows/mle-ci.yml) runs `pytest` with a Postgres service on pushes / PRs touching `mle/**` or the Prisma migrations.
+CI: [`.github/workflows/mle-ci.yml`](../.github/workflows/mle-ci.yml) runs `pytest` with a Postgres service on every PR and on pushes to `main`.
 
 ## Schedule
 
