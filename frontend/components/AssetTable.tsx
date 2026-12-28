@@ -6,6 +6,7 @@ import GroupManager from "@/components/GroupManager";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import type { EnMessages } from "@/lib/i18n/messages/en";
 import type { Asset, AssetGroup, AssetTab, NewAsset } from "@/types/asset";
+import type { ImportResult } from "@/lib/api/assets";
 import type { QuoteMap } from "@/lib/api/quotes";
 
 type AssetTableProps = {
@@ -15,6 +16,7 @@ type AssetTableProps = {
   onDeleteAsset: (assetId: string) => Promise<void>;
   onUpdateAsset: (asset: Asset) => Promise<void>;
   onAddAsset: (asset: NewAsset) => Promise<void>;
+  onImportCsv: (csv: string) => Promise<ImportResult>;
   onCreateGroup: (name: string) => Promise<void>;
   onRenameGroup: (groupId: string, name: string) => Promise<void>;
   onDeleteGroup: (groupId: string) => Promise<void>;
@@ -140,6 +142,7 @@ export default function AssetTable({
   onDeleteAsset,
   onUpdateAsset,
   onAddAsset,
+  onImportCsv,
   onCreateGroup,
   onRenameGroup,
   onDeleteGroup,
@@ -419,6 +422,7 @@ export default function AssetTable({
           />
           <AddAssetMenu
             onAddAsset={onAddAsset}
+            onImportCsv={onImportCsv}
           />
         </div>
       </div>

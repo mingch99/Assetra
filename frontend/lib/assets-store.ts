@@ -1,4 +1,6 @@
+import type { AssetSource, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import type { HoldingRow } from "@/lib/holdings-csv";
 import type { AssetType, NewAsset } from "@/types/asset";
 import { maybePurgeSymbolMarketData } from "@/lib/market/symbol-lifecycle";
 
@@ -102,12 +104,19 @@ export function getAssetById(id: string, userId: string) {
   });
 }
 
+export class DuplicateSymbolError extends Error {
+  constructor(symbol: string) {
+    super(`${symbol} is already in your portfolio. Edit that holding instead.`);
+  }
+}
+
 async function assertOwnedGroup(
   userId: string,
-  groupId: string | null | undefined
+  groupId: string | null | undefined,
+  db: Prisma.TransactionClient = prisma
 ) {
   if (!groupId) return;
-  const group = await prisma.assetGroup.findFirst({
+  const group = await db.assetGroup.findFirst({
     where: { id: groupId, userId },
   });
   if (!group) {
@@ -115,22 +124,98 @@ async function assertOwnedGroup(
   }
 }
 
-export async function createAsset(input: NewAsset, userId: string) {
-  await assertOwnedGroup(userId, input.groupId);
+/**
+ * Make adds for one user run one at a time. "Check for the symbol, then insert" is not safe
+ * by itself: a double click could pass the check twice. The lock ends with the transaction.
+ */
+async function lockHoldings(tx: Prisma.TransactionClient, userId: string) {
+  await tx.$queryRaw`SELECT 1 FROM "User" WHERE "id" = ${userId} FOR NO KEY UPDATE`;
+}
 
-  // Price history and features for a new symbol come from the daily job in mle/ (ADR 0003).
-  return prisma.asset.create({
-    data: {
-      name: input.name,
-      symbol: input.symbol,
-      type: input.type,
-      quantity: input.quantity,
-      avgCost: input.avgCost,
-      currentPrice: input.currentPrice,
-      groupId: input.groupId ?? null,
-      userId,
-    },
-    include: assetInclude,
+function toAssetData(input: NewAsset, userId: string, source: AssetSource) {
+  return {
+    name: input.name,
+    symbol: input.symbol,
+    type: input.type,
+    quantity: input.quantity,
+    avgCost: input.avgCost,
+    currentPrice: input.currentPrice,
+    groupId: input.groupId ?? null,
+    source,
+    userId,
+  };
+}
+
+// Price history and features for new symbols come from the daily job in mle/ (ADR 0003).
+export async function createAsset(input: NewAsset, userId: string) {
+  return prisma.$transaction(async (tx) => {
+    await lockHoldings(tx, userId);
+    await assertOwnedGroup(userId, input.groupId, tx);
+
+    const existing = await tx.asset.findFirst({
+      where: { userId, symbol: input.symbol },
+      select: { id: true },
+    });
+    if (existing) throw new DuplicateSymbolError(input.symbol);
+
+    return tx.asset.create({
+      data: toAssetData(input, userId, "MANUAL"),
+      include: assetInclude,
+    });
+  });
+}
+
+/**
+ * Add validated CSV rows in one transaction. Symbols the user already holds are skipped and
+ * reported, never overwritten, so importing the same file twice changes nothing.
+ */
+export async function importAssets(rows: HoldingRow[], userId: string) {
+  return prisma.$transaction(async (tx) => {
+    await lockHoldings(tx, userId);
+
+    const held = await tx.asset.findMany({
+      where: { userId },
+      select: { symbol: true },
+    });
+    const heldSymbols = new Set(held.map((asset) => asset.symbol));
+    const newRows = rows.filter((row) => !heldSymbols.has(row.symbol));
+
+    const groups = await tx.assetGroup.findMany({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+    });
+    // Group names are not unique; the oldest one wins.
+    const groupIds = new Map<string, string>();
+    for (const group of groups) {
+      const key = group.name.toLowerCase();
+      if (!groupIds.has(key)) groupIds.set(key, group.id);
+    }
+    for (const { group: name } of newRows) {
+      if (!name || groupIds.has(name.toLowerCase())) continue;
+      const created = await tx.assetGroup.create({ data: { name, userId } });
+      groupIds.set(name.toLowerCase(), created.id);
+    }
+
+    await tx.asset.createMany({
+      data: newRows.map(({ group, ...row }) =>
+        toAssetData(
+          {
+            ...row,
+            currentPrice: 0, // Same as the form: live quotes fill it in.
+            groupId: group ? groupIds.get(group.toLowerCase()) : null,
+          },
+          userId,
+          "CSV"
+        )
+      ),
+    });
+
+    return {
+      imported: newRows.map((row) => row.symbol),
+      skipped: rows
+        .filter((row) => heldSymbols.has(row.symbol))
+        .map((row) => row.symbol),
+    };
   });
 }
 

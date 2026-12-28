@@ -12,6 +12,7 @@ Domain logic for the app. Server-side modules are imported by route handlers in 
 | `auth-session.ts` | Server | Create / read / clear session cookies (`getCurrentUser`) |
 | `password-reset.ts`, `email.ts` | Server | Reset tokens (hashed, 1h TTL) and Resend email |
 | `activity.ts` | Server | Writes `UserActivity` events |
+| `holdings-csv.ts` | Both | Parses and validates the holdings CSV; no I/O |
 | `assets-store.ts` | Server | Holding CRUD + payload validation; purges market data nobody holds |
 | `groups-store.ts` | Server | Group CRUD |
 | `asset-categories.ts` | Shared | Market value, allocation slices |

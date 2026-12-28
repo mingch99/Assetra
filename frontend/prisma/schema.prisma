@@ -17,6 +17,7 @@ enum AssetType {
 
 enum AssetSource {
   MANUAL
+  CSV
 }
 
 enum UserActivityType {

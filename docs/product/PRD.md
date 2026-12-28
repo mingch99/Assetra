@@ -34,6 +34,7 @@ Individual investors in the US and Taiwan who hold US stocks and ETFs and want a
 |-------------|--------|
 | Account registration, login, password reset by email | Done |
 | Add / edit / delete holdings (Stock, ETF) with symbol search | Done |
+| Import holdings from a CSV file; one invalid row rejects the whole file | Done |
 | Group holdings into custom groups | Done |
 
 ### 2. Visualization

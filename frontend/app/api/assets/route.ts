@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { createAsset, listAssets, parseAssetPayload } from "@/lib/assets-store";
+import {
+  createAsset,
+  DuplicateSymbolError,
+  listAssets,
+  parseAssetPayload,
+} from "@/lib/assets-store";
 import { getCurrentUser } from "@/lib/auth-session";
 import { trackUserActivity } from "@/lib/activity";
 
@@ -43,8 +48,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to create asset.";
-    const status =
-      message === "Asset symbol already exists for this user." ? 409 : 500;
+    const status = error instanceof DuplicateSymbolError ? 409 : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }

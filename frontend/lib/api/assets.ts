@@ -59,3 +59,16 @@ export async function deleteAsset(id: string) {
     method: "DELETE",
   });
 }
+
+export type ImportResult = {
+  imported: string[];
+  /** Symbols already in the portfolio, left unchanged. */
+  skipped: string[];
+};
+
+export async function importAssets(csv: string) {
+  return request<ImportResult>("/api/assets/import", {
+    method: "POST",
+    body: JSON.stringify({ csv }),
+  });
+}

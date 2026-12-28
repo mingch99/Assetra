@@ -126,6 +126,42 @@ export const en = {
   deleteAssetConfirm: "Delete {symbol} ({name})?",
   deleteAssetFailed: "Failed to delete asset. Please try again.",
 
+  // CSV import
+  importCsv: "Import from CSV",
+  importCsvHint:
+    "Columns: symbol, type (Stock or ETF), quantity, avg_cost in USD. Optional: name, group. Up to 200 rows.",
+  importCsvTemplate: "Download template",
+  importCsvChoose: "Choose CSV file",
+  importCsvPreview: "{count} holdings ready to import from {file}",
+  importCsvErrors: "{file} was not imported. Fix these and choose it again:",
+  importCsvSubmit: "Import {count} holdings",
+  importCsvSubmitting: "Importing...",
+  importCsvFailed:
+    "Import failed. It is safe to try again: symbols you already hold are skipped.",
+  importCsvDone: "Imported {count} holdings.",
+  importCsvSkipped: "Skipped because you already hold them: {symbols}",
+  importCsvHistoryNote:
+    "Returns and volatility for new symbols appear after the next daily update.",
+  importCsvRow: "Row {row}",
+  csvErrorNotUtf8:
+    'The file is not UTF-8. In Excel, save it as "CSV UTF-8 (Comma delimited)".',
+  csvErrorMalformed: "The file is not a valid CSV. Check for an unclosed quote.",
+  csvErrorEmpty: "The file has no holdings.",
+  csvErrorTooLarge: "The file is larger than 100 KB.",
+  csvErrorTooManyRows: "The file has more than 200 rows.",
+  csvErrorMissingColumn: 'Column "{column}" is missing.',
+  csvErrorTooManyFields:
+    "More cells than columns. Write numbers without thousands separators.",
+  csvErrorRequired: "{column} is empty.",
+  csvErrorInvalidSymbol: '"{value}" is not a US stock or ETF symbol.',
+  csvErrorInvalidType: 'type must be Stock or ETF, not "{value}".',
+  csvErrorInvalidQuantity:
+    'quantity must be a plain number above 0, not "{value}".',
+  csvErrorInvalidAvgCost:
+    'avg_cost must be a plain number, 0 or more, not "{value}".',
+  csvErrorDuplicateSymbol:
+    "{value} appears more than once. Combine the rows into one.",
+
   // User menu
   settings: "Settings",
   logOut: "Log out",
