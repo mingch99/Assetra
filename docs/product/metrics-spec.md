@@ -127,7 +127,7 @@ The unit tests use these numbers. Four returns are far too few for real use, so 
 | Volatility | √((1² + 6² + 4² + 1²) ÷ 3) = 4.243% a day, × √252 | 67.35% |
 | Maximum drawdown | 969 ÷ 1,020 − 1 | −5% |
 | Beta | covariance 22 ÷ 3, variance 9 ÷ 3 | 2.444 |
-| Sharpe | (1% × 252 − 4.45%) ÷ 67.35% | 3.675 |
+| Sharpe | (1% × 252 − 4.45%) ÷ 67.35% | 3.676 |
 
 Concentration, for 10,000 in total: 3,000 in stock A, 2,000 in stock B, 1,000 in stock C and 4,000 in an ETF.
 
