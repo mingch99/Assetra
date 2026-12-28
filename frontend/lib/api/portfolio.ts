@@ -8,8 +8,6 @@ type ApiError = {
 
 export type PortfolioState = {
   cashAmount: number;
-  debtAmount: number;
-  realEstateAmount: number;
 };
 
 export type HistoryPoint = {

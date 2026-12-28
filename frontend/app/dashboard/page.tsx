@@ -58,8 +58,6 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [cashAmount, setCashAmount] = useState(0);
-  const [debtAmount, setDebtAmount] = useState(0);
-  const [realEstateAmount, setRealEstateAmount] = useState(0);
   const [isPortfolioLoaded, setIsPortfolioLoaded] = useState(false);
   const didSavePortfolioRef = useRef(false);
   const [quotes, setQuotes] = useState<QuoteMap>({});
@@ -115,8 +113,6 @@ export default function DashboardPage() {
         setAssets(assetsData.map(normalizeAsset));
         setGroups(groupsData);
         setCashAmount(portfolioData.cashAmount);
-        setDebtAmount(portfolioData.debtAmount);
-        setRealEstateAmount(portfolioData.realEstateAmount ?? 0);
         setQuotes(quotesData);
         setQuotesUpdatedAt(new Date());
         setRiskMetrics(riskData);
@@ -191,11 +187,7 @@ export default function DashboardPage() {
 
     const timer = window.setTimeout(async () => {
       try {
-        await savePortfolioState({
-          cashAmount,
-          debtAmount,
-          realEstateAmount,
-        });
+        await savePortfolioState({ cashAmount });
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Failed to save portfolio.";
@@ -207,10 +199,8 @@ export default function DashboardPage() {
   }, [
     cashAmount,
     currentUser,
-    debtAmount,
     isAuthLoading,
     isPortfolioLoaded,
-    realEstateAmount,
   ]);
 
   async function handleAddAsset(asset: NewAsset) {
@@ -369,11 +359,7 @@ export default function DashboardPage() {
           assets={assetsWithPrices}
           quotes={quotes}
           cashAmount={cashAmount}
-          debtAmount={debtAmount}
-          realEstateAmount={realEstateAmount}
           onCashAmountChange={setCashAmount}
-          onDebtAmountChange={setDebtAmount}
-          onRealEstateAmountChange={setRealEstateAmount}
         />
 
         <ReturnVolatilityCard
@@ -385,7 +371,6 @@ export default function DashboardPage() {
           allAssets={assetsWithPrices}
           groups={groups}
           cashAmount={totalCash}
-          realEstateAmount={realEstateAmount}
         />
 
         <AssetTable

@@ -2,8 +2,6 @@ import { prisma } from "@/lib/prisma";
 
 export type PortfolioState = {
   cashAmount: number;
-  debtAmount: number;
-  realEstateAmount: number;
 };
 
 type ParseResult =
@@ -21,15 +19,11 @@ export async function getPortfolioState(userId: string): Promise<PortfolioState>
     where: { id: userId },
     select: {
       cashAmount: true,
-      debtAmount: true,
-      realEstateAmount: true,
     },
   });
 
   return {
     cashAmount: user?.cashAmount ?? 0,
-    debtAmount: user?.debtAmount ?? 0,
-    realEstateAmount: user?.realEstateAmount ?? 0,
   };
 }
 
@@ -41,8 +35,6 @@ export async function updatePortfolioState(
     where: { id: userId },
     data: {
       cashAmount: input.cashAmount,
-      debtAmount: input.debtAmount,
-      realEstateAmount: input.realEstateAmount,
     },
   });
   return getPortfolioState(userId);
@@ -55,18 +47,10 @@ export function parsePortfolioPayload(payload: unknown): ParseResult {
 
   const candidate = payload as Record<string, unknown>;
   const cashAmount = toNonNegativeNumber(candidate.cashAmount);
-  const debtAmount = toNonNegativeNumber(candidate.debtAmount);
-  const realEstateAmount = toNonNegativeNumber(candidate.realEstateAmount);
 
   if (cashAmount === null) {
     return { ok: false, message: "cashAmount must be a number >= 0." };
   }
-  if (debtAmount === null) {
-    return { ok: false, message: "debtAmount must be a number >= 0." };
-  }
-  if (realEstateAmount === null) {
-    return { ok: false, message: "realEstateAmount must be a number >= 0." };
-  }
 
-  return { ok: true, data: { cashAmount, debtAmount, realEstateAmount } };
+  return { ok: true, data: { cashAmount } };
 }

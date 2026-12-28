@@ -45,8 +45,7 @@ export async function buildPortfolioHistory(
 
   const { fromMs, toMs, days } = getRangeWindow(range);
   const dates = enumerateDates(fromMs, toMs);
-  const fixedCash =
-    portfolio.cashAmount + Math.max(0, portfolio.realEstateAmount);
+  const fixedCash = portfolio.cashAmount;
 
   if (assets.length === 0) {
     return {

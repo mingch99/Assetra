@@ -23,8 +23,6 @@ export type PortfolioBasket = {
 
 export type PortfolioState = {
   cashAmount: number;
-  debtAmount: number;
-  realEstateAmount: number;
 };
 
 export type QuoteMap = Record<
@@ -50,8 +48,6 @@ export type AssetMetric = {
 
 export type PortfolioMetrics = {
   cashAmount: number;
-  debtAmount: number;
-  realEstateAmount: number;
   totalMarketValue: number;
   totalCostBasis: number;
   totalAssets: number;
@@ -65,12 +61,6 @@ export type PortfolioMetrics = {
   etfAllocationPct: number;
   cryptoAllocationPct: number;
   cashAllocationPct: number;
-  realEstateAllocationPct: number;
-  liquidAssets: number;
-  nonLiquidAssets: number;
-  debtRatioPct: number;
-  equityRatioPct: number;
-  netEquity: number;
   cryptoBuckets: {
     BTC: number;
     ETH: number;

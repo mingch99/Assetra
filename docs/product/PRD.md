@@ -41,7 +41,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 
 | Requirement | Status |
 |-------------|--------|
-| Summary: total assets, net equity, unrealized P&L | Done |
+| Summary: total assets, unrealized P&L | Done |
 | Allocation chart (by type, group, crypto bucket) | Done |
 | Portfolio value over time (7d / 30d / 90d / YTD / 1Y) | Built (`PortfolioValueChart` + `/api/portfolio/history`), **not yet rendered on the dashboard** |
 | Return and volatility card (7d / 30d / YTD / 1Y) | Done |

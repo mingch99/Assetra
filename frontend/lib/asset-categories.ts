@@ -105,24 +105,7 @@ export function buildGroupedAllocationItems(
   return items;
 }
 
-export function computeLiquidNonLiquid(input: {
-  assets: Asset[];
-  cashAmount: number;
-  realEstateAmount: number;
-}) {
-  const { assets, cashAmount, realEstateAmount } = input;
-  const holdingsValue = assets.reduce(
-    (sum, asset) => sum + getMarketValue(asset),
-    0
-  );
-  const liquidAssets = holdingsValue + cashAmount;
-  const nonLiquidAssets = Math.max(0, realEstateAmount);
-  const totalAssets = liquidAssets + nonLiquidAssets;
-
-  return {
-    holdingsValue,
-    liquidAssets,
-    nonLiquidAssets,
-    totalAssets,
-  };
+/** Total assets = market value of all holdings + cash. */
+export function computeTotalAssets(assets: Asset[], cashAmount: number) {
+  return sumAssetMarketValue(assets) + cashAmount;
 }

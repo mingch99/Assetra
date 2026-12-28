@@ -22,20 +22,14 @@ export function serializePortfolioMetrics(metrics: PortfolioMetrics): string {
     overview: {
       totalAssets: round(metrics.totalAssets),
       cash: round(metrics.cashAmount),
-      debt: round(metrics.debtAmount),
-      realEstate: round(metrics.realEstateAmount),
-      netEquity: round(metrics.netEquity),
       unrealizedPnL: round(metrics.unrealizedPnL),
       unrealizedReturnPct: round(metrics.unrealizedReturnPct),
-      liquidAssets: round(metrics.liquidAssets),
-      nonLiquidAssets: round(metrics.nonLiquidAssets),
     },
     allocation: {
       stockPct: round(metrics.stockAllocationPct),
       etfPct: round(metrics.etfAllocationPct),
       cryptoPct: round(metrics.cryptoAllocationPct),
       cashPct: round(metrics.cashAllocationPct),
-      realEstatePct: round(metrics.realEstateAllocationPct),
       stockValue: round(metrics.stockValue),
       etfValue: round(metrics.etfValue),
       cryptoValue: round(metrics.cryptoValue),
@@ -53,10 +47,6 @@ export function serializePortfolioMetrics(metrics: PortfolioMetrics): string {
       marketValue: round(basket.marketValue),
       costBasis: round(basket.costBasis),
     })),
-    leverage: {
-      debtRatioPct: round(metrics.debtRatioPct),
-      equityRatioPct: round(metrics.equityRatioPct),
-    },
     holdings: metrics.assets.map((asset) => ({
       symbol: asset.symbol,
       name: asset.name,

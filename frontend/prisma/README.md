@@ -18,7 +18,7 @@ npx prisma studio                # browse data
 
 | Model | Purpose | Key fields |
 |-------|---------|------------|
-| `User` | Account + balance-sheet items | `email`, `passwordHash`, `cashAmount`, `debtAmount`, `realEstateAmount` |
+| `User` | Account + balance-sheet items | `email`, `passwordHash`, `cashAmount` |
 | `Session` | Login sessions | `token`, `expiresAt` |
 | `PasswordResetToken` | Reset flow | `tokenHash`, `expiresAt`, `usedAt` |
 | `Asset` | One holding | `symbol`, `type` (Stock / ETF / Crypto / Cash), `quantity`, `avgCost`, `currentPrice`, `source` (MANUAL), `groupId?` |

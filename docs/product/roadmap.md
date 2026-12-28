@@ -9,7 +9,7 @@
 | Area | Delivered |
 |------|-----------|
 | **Accounts** | Email/password auth, sessions, password reset (Resend), profile, account deletion |
-| **Holdings** | Manual CRUD with symbol search, groups, cash / debt / real estate |
+| **Holdings** | Manual CRUD with symbol search, groups, cash |
 | **Quotes** | Finnhub (US equities), CoinGecko (crypto) |
 | **Charts** | Allocation chart, return / volatility card |
 | **Market data ETL** | Yahoo daily OHLCV → `DailyMarketPrice` → `MarketFeature`, weekday cron |

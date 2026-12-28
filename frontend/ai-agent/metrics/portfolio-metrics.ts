@@ -37,7 +37,7 @@ export function computePortfolioMetrics(
   quotes: QuoteMap = {},
   baskets: PortfolioBasket[] = []
 ): PortfolioMetrics {
-  const { cashAmount, debtAmount, realEstateAmount } = portfolio;
+  const { cashAmount } = portfolio;
 
   const assetsWithLivePrices = assets.map((asset) => {
     const live = quotes[asset.symbol.trim().toUpperCase()];
@@ -52,7 +52,7 @@ export function computePortfolioMetrics(
     (sum, asset) => sum + asset.avgCost * asset.quantity,
     0
   );
-  const totalAssets = totalMarketValue + cashAmount + realEstateAmount;
+  const totalAssets = totalMarketValue + cashAmount;
   const unrealizedPnL = totalMarketValue - totalCostBasis;
   const unrealizedReturnPct =
     totalCostBasis === 0 ? 0 : (unrealizedPnL / totalCostBasis) * 100;
@@ -75,15 +75,6 @@ export function computePortfolioMetrics(
 
   const pct = (value: number) =>
     totalAssets === 0 ? 0 : (value / totalAssets) * 100;
-
-  const debtRatioPct =
-    totalAssets === 0
-      ? debtAmount > 0
-        ? 100
-        : 0
-      : Math.min((debtAmount / totalAssets) * 100, 100);
-  const equityRatioPct = 100 - debtRatioPct;
-  const netEquity = Math.max(totalAssets - debtAmount, 0);
 
   const cryptoBuckets = {
     BTC: 0,
@@ -131,8 +122,6 @@ export function computePortfolioMetrics(
 
   return {
     cashAmount: totalCash,
-    debtAmount,
-    realEstateAmount,
     totalMarketValue,
     totalCostBasis,
     totalAssets,
@@ -146,12 +135,6 @@ export function computePortfolioMetrics(
     etfAllocationPct: pct(etfValue),
     cryptoAllocationPct: pct(cryptoValue),
     cashAllocationPct: pct(totalCash),
-    realEstateAllocationPct: pct(realEstateAmount),
-    liquidAssets: totalMarketValue + cashAmount,
-    nonLiquidAssets: realEstateAmount,
-    debtRatioPct,
-    equityRatioPct,
-    netEquity,
     cryptoBuckets,
     baskets,
     assets: assetMetrics.sort((a, b) => b.marketValue - a.marketValue),
