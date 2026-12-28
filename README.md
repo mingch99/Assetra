@@ -131,6 +131,7 @@ Details: [`docs/product/roadmap.md`](docs/product/roadmap.md)
 |-----|-------------|
 | [Product requirements](docs/product/PRD.md) | MVP goal, users, scope, non-goals |
 | [Roadmap](docs/product/roadmap.md) | What's done and what's next |
+| [Portfolio metrics](docs/product/metrics-spec.md) | How each risk metric is calculated and when it is empty |
 | [System design](docs/architecture/system-design.md) | Components, data flow, data model |
 | [Setup & deployment](docs/setup.md) | Env vars, local dev, ETL, Vercel |
 | [Market data ETL](mle/README.md) | Price sync and feature computation |
