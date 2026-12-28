@@ -46,13 +46,12 @@ There is no separate backend service: the Next.js route handlers are the API.
 1. User adds a holding (`POST /api/assets`).
 2. `lib/assets-store` writes the `Asset` row.
 3. For market types (Stock / ETF / Crypto), `scheduleEnsureSymbolHistory` runs in the background: if the symbol has less than ~1 year of bars, it backfills daily closes from Finnhub / CoinGecko and recomputes `MarketFeature`.
-4. Cash, debt and real estate are fields on `User`, edited through `PUT /api/portfolio`.
 
 ### 2. Rendering the dashboard
 
 | Widget | Source |
 |--------|--------|
-| Summary card | `GET /api/assets` + `GET /api/portfolio` + `GET /api/quotes` (live) |
+| Summary card | `GET /api/assets` + `GET /api/quotes` (live) |
 | Allocation chart | Same data, grouped client-side (`lib/asset-categories`) |
 | Value history *(component built, not rendered yet)* | `GET /api/portfolio/history?range=…` — rebuilt from **current** holdings × historical closes (Finnhub / CoinGecko) |
 | Return / volatility card | `GET /api/portfolio/risk` — value-weighted latest `MarketFeature` per holding |
@@ -69,7 +68,7 @@ Market tables are **shared across users** — one row per symbol per day.
 ### 4. AI advisor
 
 1. `POST /api/ai-agent/chat` authenticates the user.
-2. `lib/integrations/ai-agent/portfolio-context-loader.ts` loads holdings, groups, cash/debt and live quotes, and `ai-agent/` turns them into a JSON summary (allocation, P&L, leverage, per-holding metrics).
+2. `lib/integrations/ai-agent/portfolio-context-loader.ts` loads holdings, groups and live quotes, and `ai-agent/` turns them into a JSON summary (allocation, P&L, per-holding metrics).
 3. The summary is placed in the system prompt; the reply streams back from OpenAI.
 
 **Gap:** step 2 does not read `DailyMarketPrice` / `MarketFeature` yet. See [roadmap](../product/roadmap.md#next).

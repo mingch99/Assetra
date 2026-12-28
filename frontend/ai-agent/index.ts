@@ -16,6 +16,5 @@ export type {
   AssetMetric,
   PortfolioAsset,
   PortfolioMetrics,
-  PortfolioState,
   QuoteMap,
 } from "@/ai-agent/types";

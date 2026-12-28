@@ -42,11 +42,10 @@ AgentChatWidget → sendAgentMessage (client/)
 
 | Section | Contents |
 |---------|----------|
-| `overview` | Total assets, cash, debt, real estate, net equity, unrealized P&L, liquid / non-liquid assets |
-| `allocation` | Stock / ETF / crypto / cash / real-estate percentages and values |
+| `overview` | Total assets, unrealized P&L |
+| `allocation` | Stock / ETF / crypto percentages and values |
 | `cryptoBuckets` | BTC / ETH / stablecoins / altcoins |
 | `baskets` | Market value and cost basis of the user's groups |
-| `leverage` | Debt ratio, equity ratio |
 | `holdings` | Per holding: quantity, avg cost, current price, market value, allocation, P&L, daily change |
 
 Prices come from **live quotes** (Finnhub / CoinGecko).

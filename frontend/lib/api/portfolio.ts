@@ -6,12 +6,6 @@ type ApiError = {
   error?: string;
 };
 
-export type PortfolioState = {
-  cashAmount: number;
-  debtAmount: number;
-  realEstateAmount: number;
-};
-
 export type HistoryPoint = {
   date: string;
   value: number;
@@ -59,20 +53,6 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
   const json = (await response.json()) as ApiSuccess<T>;
   return json.data;
-}
-
-export function fetchPortfolioState() {
-  return request<PortfolioState>("/api/portfolio", {
-    method: "GET",
-    cache: "no-store",
-  });
-}
-
-export function savePortfolioState(input: PortfolioState) {
-  return request<PortfolioState>("/api/portfolio", {
-    method: "PUT",
-    body: JSON.stringify(input),
-  });
 }
 
 export function fetchPortfolioHistory(range: string) {

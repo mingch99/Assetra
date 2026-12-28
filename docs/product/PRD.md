@@ -34,14 +34,13 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 |-------------|--------|
 | Account registration, login, password reset by email | Done |
 | Add / edit / delete holdings (Stock, ETF, Crypto) with symbol search | Done |
-| Record cash amounts | Done |
 | Group holdings into custom groups | Done |
 
 ### 2. Visualization
 
 | Requirement | Status |
 |-------------|--------|
-| Summary: total assets, net equity, unrealized P&L | Done |
+| Summary: total assets, unrealized P&L | Done |
 | Allocation chart (by type, group, crypto bucket) | Done |
 | Portfolio value over time (7d / 30d / 90d / YTD / 1Y) | Built (`PortfolioValueChart` + `/api/portfolio/history`), **not yet rendered on the dashboard** |
 | Return and volatility card (7d / 30d / YTD / 1Y) | Done |
@@ -62,7 +61,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 | Requirement | Status |
 |-------------|--------|
 | Streaming chat panel on the dashboard | Done |
-| Context: holdings, allocation, cash, groups, live quotes | Done |
+| Context: holdings, allocation, groups, live quotes | Done |
 | Context: stored market history and features | **Not yet** — see [roadmap](roadmap.md) |
 | Answers in the user's UI language | Done |
 
@@ -93,7 +92,7 @@ Individual investors holding a mix of US stocks, ETFs and crypto who want a cons
 
 | Term | Meaning |
 |------|---------|
-| **Holding / Asset** | A position the user owns (Stock, ETF, Crypto, or Cash) |
+| **Holding / Asset** | A position the user owns (Stock, ETF, or Crypto) |
 | **Group** | User-defined bundle of holdings |
 | **DailyMarketPrice** | One stored daily bar (OHLCV) per symbol per date |
 | **MarketFeature** | Features derived from daily bars (MA20, returns, volatility) per symbol per date |

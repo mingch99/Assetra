@@ -3,7 +3,6 @@ import type { PortfolioBasket } from "@/ai-agent/types";
 import { getGroupMarketValue } from "@/lib/asset-categories";
 import { listAssets } from "@/lib/assets-store";
 import { listGroups } from "@/lib/groups-store";
-import { getPortfolioState } from "@/lib/portfolio-store";
 import { getQuotesForAssets } from "@/lib/prices";
 
 /**
@@ -12,16 +11,13 @@ import { getQuotesForAssets } from "@/lib/prices";
 export async function loadPortfolioContextForAiAgent(
   userId: string
 ): Promise<string> {
-  const [assets, portfolio, groups] = await Promise.all([
+  const [assets, groups] = await Promise.all([
     listAssets(userId),
-    getPortfolioState(userId),
     listGroups(userId),
   ]);
 
   const quotes = await getQuotesForAssets(
-    assets
-      .filter((asset) => asset.type !== "Cash")
-      .map((asset) => ({ symbol: asset.symbol, type: asset.type }))
+    assets.map((asset) => ({ symbol: asset.symbol, type: asset.type }))
   );
 
   const pricedAssets = assets.map((asset) => {
@@ -42,5 +38,5 @@ export async function loadPortfolioContextForAiAgent(
     };
   });
 
-  return buildContextSummary(pricedAssets, portfolio, quotes, agentGroups);
+  return buildContextSummary(pricedAssets, quotes, agentGroups);
 }

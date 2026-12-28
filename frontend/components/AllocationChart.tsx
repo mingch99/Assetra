@@ -11,8 +11,6 @@ import type { Asset, AssetGroup } from "@/types/asset";
 type AllocationChartProps = {
   allAssets: Asset[];
   groups: AssetGroup[];
-  cashAmount?: number;
-  realEstateAmount?: number;
 };
 
 type Slice = {
@@ -262,8 +260,6 @@ function DonutCard({
 export default function AllocationChart({
   allAssets,
   groups,
-  cashAmount = 0,
-  realEstateAmount = 0,
 }: AllocationChartProps) {
   const { t } = useI18n();
   const othersLabel = t("others");
@@ -286,14 +282,8 @@ export default function AllocationChart({
         value: sumAssetMarketValue(allAssets, "Crypto"),
         color: getGoldColorByRatio(0.45),
       },
-      { label: t("cash"), value: cashAmount, color: getGoldColorByRatio(0.7) },
-      {
-        label: t("realEstate"),
-        value: realEstateAmount,
-        color: getGoldColorByRatio(0.9),
-      },
     ]);
-  }, [allAssets, cashAmount, realEstateAmount, t]);
+  }, [allAssets, t]);
 
   const stockSlices = useMemo(() => {
     const stocks = allAssets.filter((asset) => asset.type === "Stock");

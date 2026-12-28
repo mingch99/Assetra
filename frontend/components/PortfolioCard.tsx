@@ -1,8 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  computeLiquidNonLiquid,
-  sumAssetMarketValue,
-} from "@/lib/asset-categories";
+import { sumAssetMarketValue } from "@/lib/asset-categories";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import type { Asset } from "@/types/asset";
 import type { QuoteMap } from "@/lib/api/quotes";
@@ -10,12 +7,6 @@ import type { QuoteMap } from "@/lib/api/quotes";
 type PortfolioCardProps = {
   assets: Asset[];
   quotes: QuoteMap;
-  cashAmount: number;
-  debtAmount: number;
-  realEstateAmount: number;
-  onCashAmountChange: (value: number) => void;
-  onDebtAmountChange: (value: number) => void;
-  onRealEstateAmountChange: (value: number) => void;
 };
 
 type StackedBarSegment = {
@@ -137,46 +128,9 @@ function StackedBar({
   );
 }
 
-function MoneyInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <label className="flex items-center gap-2 text-sm text-[var(--muted)]">
-      {label}
-      <input
-        type="number"
-        min="0"
-        value={value === 0 ? "" : String(value)}
-        onChange={(e) => {
-          const next = e.target.value;
-          if (next === "") {
-            onChange(0);
-            return;
-          }
-          const parsed = Number(next);
-          if (Number.isFinite(parsed)) onChange(Math.max(0, parsed));
-        }}
-        className="w-32 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[var(--foreground)]"
-      />
-    </label>
-  );
-}
-
 export default function PortfolioCard({
   assets,
   quotes,
-  cashAmount,
-  debtAmount,
-  realEstateAmount,
-  onCashAmountChange,
-  onDebtAmountChange,
-  onRealEstateAmountChange,
 }: PortfolioCardProps) {
   const { t } = useI18n();
   const pricedAssets = useMemo(
@@ -188,16 +142,9 @@ export default function PortfolioCard({
     [assets, quotes]
   );
 
-  const totals = computeLiquidNonLiquid({
-    assets: pricedAssets,
-    cashAmount,
-    realEstateAmount,
-  });
-  const totalCash = Math.max(0, cashAmount);
+  const totalAssets = sumAssetMarketValue(pricedAssets);
 
-  const costAssets = pricedAssets.filter(
-    (asset) => asset.type !== "Crypto" && asset.type !== "Cash"
-  );
+  const costAssets = pricedAssets.filter((asset) => asset.type !== "Crypto");
   const totalCost = costAssets.reduce(
     (sum, asset) => sum + asset.avgCost * asset.quantity,
     0
@@ -220,57 +167,26 @@ export default function PortfolioCard({
     return sum + asset.quantity * (asset.currentPrice - prevClose);
   }, 0);
   const dailyReturnPct =
-    totals.totalAssets === 0 ? 0 : (dailyPnL / totals.totalAssets) * 100;
+    totalAssets === 0 ? 0 : (dailyPnL / totalAssets) * 100;
 
   const stockValue = sumAssetMarketValue(pricedAssets, "Stock");
   const etfValue = sumAssetMarketValue(pricedAssets, "ETF");
   const cryptoValue = sumAssetMarketValue(pricedAssets, "Crypto");
   const pct = (amount: number) =>
-    totals.totalAssets === 0 ? 0 : (amount / totals.totalAssets) * 100;
-
-  const debtRatioPct =
-    totals.totalAssets === 0
-      ? debtAmount > 0
-        ? 100
-        : 0
-      : Math.min((debtAmount / totals.totalAssets) * 100, 100);
-  const equityRatioPct = 100 - debtRatioPct;
-  const safeEquityAmount = Math.max(totals.totalAssets - debtAmount, 0);
-
-  const liquidPct = pct(totals.liquidAssets);
-  const nonLiquidPct = pct(totals.nonLiquidAssets);
+    totalAssets === 0 ? 0 : (amount / totalAssets) * 100;
 
   return (
     <section className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-md">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <h2 className="text-2xl font-semibold text-[var(--accent)]">
-          {t("summaryTitle")}
-        </h2>
-        <div className="flex flex-wrap items-center gap-3">
-          <MoneyInput
-            label={t("cash")}
-            value={cashAmount}
-            onChange={onCashAmountChange}
-          />
-          <MoneyInput
-            label={t("debt")}
-            value={debtAmount}
-            onChange={onDebtAmountChange}
-          />
-          <MoneyInput
-            label={t("realEstate")}
-            value={realEstateAmount}
-            onChange={onRealEstateAmountChange}
-          />
-        </div>
-      </div>
+      <h2 className="mb-6 text-2xl font-semibold text-[var(--accent)]">
+        {t("summaryTitle")}
+      </h2>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
           <h3 className="text-sm text-[var(--muted)]">{t("totalAssetsValue")}</h3>
           <p className="mt-2 text-3xl font-bold text-[var(--accent)]">
             $
-            {totals.totalAssets.toLocaleString(undefined, {
+            {totalAssets.toLocaleString(undefined, {
               maximumFractionDigits: 2,
             })}
           </p>
@@ -343,54 +259,6 @@ export default function PortfolioCard({
                 percentage: pct(cryptoValue),
                 colorClassName: "bg-yellow-500",
                 amount: cryptoValue,
-              },
-              {
-                label: t("cash"),
-                percentage: pct(totalCash),
-                colorClassName: "bg-yellow-700",
-                amount: totalCash,
-              },
-              {
-                label: t("realEstate"),
-                percentage: pct(realEstateAmount),
-                colorClassName: "bg-amber-900",
-                amount: realEstateAmount,
-              },
-            ]}
-          />
-
-          <StackedBar
-            title={t("liquidNonLiquid")}
-            segments={[
-              {
-                label: t("liquid"),
-                percentage: liquidPct,
-                colorClassName: "bg-yellow-400",
-                amount: totals.liquidAssets,
-              },
-              {
-                label: t("nonLiquid"),
-                percentage: nonLiquidPct,
-                colorClassName: "bg-amber-800",
-                amount: totals.nonLiquidAssets,
-              },
-            ]}
-          />
-
-          <StackedBar
-            title={t("equityDebt")}
-            segments={[
-              {
-                label: t("equity"),
-                percentage: equityRatioPct,
-                colorClassName: "bg-yellow-400",
-                amount: safeEquityAmount,
-              },
-              {
-                label: t("debt"),
-                percentage: debtRatioPct,
-                colorClassName: "bg-amber-800",
-                amount: debtAmount,
               },
             ]}
           />

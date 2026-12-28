@@ -2,7 +2,6 @@ import type {
   PortfolioAsset,
   PortfolioBasket,
   PortfolioMetrics,
-  PortfolioState,
   QuoteMap,
 } from "@/ai-agent/types";
 
@@ -33,18 +32,15 @@ export function getEffectivePrice(asset: PortfolioAsset) {
 
 export function computePortfolioMetrics(
   assets: PortfolioAsset[],
-  portfolio: PortfolioState,
   quotes: QuoteMap = {},
   baskets: PortfolioBasket[] = []
 ): PortfolioMetrics {
-  const { cashAmount, debtAmount, realEstateAmount } = portfolio;
-
   const assetsWithLivePrices = assets.map((asset) => {
     const live = quotes[asset.symbol.trim().toUpperCase()];
     return live ? { ...asset, currentPrice: live.price } : asset;
   });
 
-  const totalMarketValue = assetsWithLivePrices.reduce(
+  const totalAssets = assetsWithLivePrices.reduce(
     (sum, asset) => sum + getEffectivePrice(asset) * asset.quantity,
     0
   );
@@ -52,8 +48,7 @@ export function computePortfolioMetrics(
     (sum, asset) => sum + asset.avgCost * asset.quantity,
     0
   );
-  const totalAssets = totalMarketValue + cashAmount + realEstateAmount;
-  const unrealizedPnL = totalMarketValue - totalCostBasis;
+  const unrealizedPnL = totalAssets - totalCostBasis;
   const unrealizedReturnPct =
     totalCostBasis === 0 ? 0 : (unrealizedPnL / totalCostBasis) * 100;
 
@@ -66,24 +61,11 @@ export function computePortfolioMetrics(
   const cryptoValue = assetsWithLivePrices
     .filter((asset) => asset.type === "Crypto")
     .reduce((sum, asset) => sum + getEffectivePrice(asset) * asset.quantity, 0);
-  const syncedCashValue = assetsWithLivePrices
-    .filter((asset) => asset.type === "Cash")
-    .reduce((sum, asset) => sum + getEffectivePrice(asset) * asset.quantity, 0);
-  const totalCash = cashAmount + syncedCashValue;
 
   const basketsValue = baskets.reduce((sum, basket) => sum + basket.marketValue, 0);
 
   const pct = (value: number) =>
     totalAssets === 0 ? 0 : (value / totalAssets) * 100;
-
-  const debtRatioPct =
-    totalAssets === 0
-      ? debtAmount > 0
-        ? 100
-        : 0
-      : Math.min((debtAmount / totalAssets) * 100, 100);
-  const equityRatioPct = 100 - debtRatioPct;
-  const netEquity = Math.max(totalAssets - debtAmount, 0);
 
   const cryptoBuckets = {
     BTC: 0,
@@ -130,10 +112,6 @@ export function computePortfolioMetrics(
   });
 
   return {
-    cashAmount: totalCash,
-    debtAmount,
-    realEstateAmount,
-    totalMarketValue,
     totalCostBasis,
     totalAssets,
     unrealizedPnL,
@@ -145,13 +123,6 @@ export function computePortfolioMetrics(
     stockAllocationPct: pct(stockValue),
     etfAllocationPct: pct(etfValue),
     cryptoAllocationPct: pct(cryptoValue),
-    cashAllocationPct: pct(totalCash),
-    realEstateAllocationPct: pct(realEstateAmount),
-    liquidAssets: totalMarketValue + cashAmount,
-    nonLiquidAssets: realEstateAmount,
-    debtRatioPct,
-    equityRatioPct,
-    netEquity,
     cryptoBuckets,
     baskets,
     assets: assetMetrics.sort((a, b) => b.marketValue - a.marketValue),

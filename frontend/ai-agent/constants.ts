@@ -4,7 +4,7 @@ export const AI_AGENT_SUGGESTIONS = [
   "分析我的資產配置是否合理",
   "哪些持股表現最好？哪些需要關注？",
   "我的投資組合風險分散程度如何？",
-  "現金與負債比例是否健康？",
+  "我的持股是否過度集中在某一檔？",
 ] as const;
 
 export const DEFAULT_AI_AGENT_MODEL = "gpt-4o-mini";

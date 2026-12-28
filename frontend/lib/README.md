@@ -14,8 +14,7 @@ Domain logic for the app. Server-side modules are imported by route handlers in 
 | `activity.ts` | Server | Writes `UserActivity` events |
 | `assets-store.ts` | Server | Holding CRUD + payload validation; triggers market-data backfill / purge |
 | `groups-store.ts` | Server | Group CRUD |
-| `portfolio-store.ts` | Server | Cash / debt / real-estate on `User` |
-| `asset-categories.ts` | Shared | Market value, crypto buckets (BTC / ETH / stablecoins / altcoins), allocation slices, liquid vs non-liquid |
+| `asset-categories.ts` | Shared | Market value, crypto buckets (BTC / ETH / stablecoins / altcoins), allocation slices |
 | `portfolio-history.ts` | Server | Rebuilds portfolio value over a range from current holdings × historical closes |
 | `prices/` | Server | Quotes and history from external APIs |
 | `market/` | Server | Stored market data: features, backfill, risk |
