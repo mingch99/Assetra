@@ -107,7 +107,7 @@ function DonutCard({
   const totalValue = slices.reduce((sum, slice) => sum + slice.value, 0);
 
   const arcSlices = slices.reduce<
-    Array<Slice & { dashArray: string; dashOffset: number }>
+    Array<Slice & { dashArray: string; startAngle: number }>
   >((acc, slice) => {
     const startPercentage = acc.reduce(
       (sum, currentSlice) => sum + currentSlice.percentage,
@@ -115,20 +115,22 @@ function DonutCard({
     );
     const segmentLength = (slice.percentage / 100) * circumference;
     const dashArray = `${segmentLength} ${circumference - segmentLength}`;
-    const dashOffset = -((startPercentage / 100) * circumference);
-    acc.push({ ...slice, dashArray, dashOffset });
+    // Rotated into place: with a dash offset, the last slice could spill over the first.
+    const startAngle = (startPercentage / 100) * 360 - 90;
+    acc.push({ ...slice, dashArray, startAngle });
     return acc;
   }, []);
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
+    // The legend sits beside the donut only when the card itself is wide enough.
+    <div className="@container rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
       <h3 className="mb-3 text-lg font-semibold text-[var(--accent)]">{title}</h3>
       {slices.length === 0 ? (
         <p className="text-sm text-[var(--muted)]">{noDataLabel}</p>
       ) : (
-        <div className="flex flex-col items-center gap-4 lg:flex-row">
-          <div className="relative h-56 w-56 shrink-0">
-            <svg className="h-56 w-56" viewBox={`0 0 ${donutSize} ${donutSize}`}>
+        <div className="flex flex-col items-center gap-4 @md:flex-row">
+          <div className="relative aspect-square w-full max-w-56 shrink-0">
+            <svg className="h-full w-full" viewBox={`0 0 ${donutSize} ${donutSize}`}>
               <circle
                 cx={center}
                 cy={center}
@@ -147,8 +149,7 @@ function DonutCard({
                   stroke={slice.color}
                   strokeWidth={strokeWidth}
                   strokeDasharray={slice.dashArray}
-                  strokeDashoffset={slice.dashOffset}
-                  transform={`rotate(-90 ${center} ${center})`}
+                  transform={`rotate(${slice.startAngle} ${center} ${center})`}
                   onMouseEnter={(event) => {
                     if (slice.hideInLegend) return;
                     setHoveredSlice({
@@ -181,20 +182,20 @@ function DonutCard({
                 />
               ))}
             </svg>
-            <div className="pointer-events-none absolute inset-10 flex items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 text-center text-xs text-[var(--muted)]">
+            <div className="pointer-events-none absolute inset-[18%] flex items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 text-center text-xs text-[var(--muted)]">
               $
               {totalValue.toLocaleString(undefined, {
                 maximumFractionDigits: 2,
               })}
             </div>
           </div>
-          <div className="w-full flex-1 space-y-2">
+          <div className="w-full min-w-0 flex-1 space-y-2">
             {slices
               .filter((slice) => !slice.hideInLegend)
               .map((slice, index) => (
               <div
                 key={`${slice.label}-${index}`}
-                className="flex cursor-default items-center justify-between text-sm"
+                className="flex cursor-default items-center justify-between gap-3 text-sm"
                 onMouseEnter={(event) =>
                   setHoveredSlice({
                     label: slice.label,
@@ -223,12 +224,14 @@ function DonutCard({
                 }
                 onMouseLeave={() => setHoveredSlice(null)}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <span
-                    className="inline-block h-2.5 w-2.5 rounded-full"
+                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: slice.color }}
                   />
-                  <span className="text-[var(--foreground)]">{slice.label}</span>
+                  <span className="min-w-0 break-words text-[var(--foreground)]">
+                    {slice.label}
+                  </span>
                 </div>
                 <span className="text-[var(--muted)]">
                   {slice.percentage.toFixed(1)}%
@@ -307,7 +310,7 @@ export default function AllocationChart({
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <DonutCard
           title={t("allAssets")}
           slices={allSlices}

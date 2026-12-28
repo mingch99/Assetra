@@ -16,6 +16,8 @@ type AssetFormProps = {
   showTrigger?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Shows a back button in the panel header. */
+  onBack?: () => void;
 };
 
 type FormSubmitEvent = Parameters<
@@ -33,6 +35,7 @@ export default function AssetForm({
   showTrigger = true,
   open,
   onOpenChange,
+  onBack,
 }: AssetFormProps) {
   const { t } = useI18n();
   const [internalOpen, setInternalOpen] = useState(false);
@@ -241,13 +244,24 @@ export default function AssetForm({
               <h2 className="text-2xl font-semibold text-[var(--accent)]">
                 {t("addNewAsset")}
               </h2>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"
-              >
-                {t("close")}
-              </button>
+              <div className="flex shrink-0 gap-2">
+                {onBack && (
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"
+                  >
+                    ← {t("back")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"
+                >
+                  {t("close")}
+                </button>
+              </div>
             </div>
           )}
           {showTrigger && (

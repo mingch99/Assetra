@@ -394,7 +394,7 @@ export default function AssetTable({
             </div>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex w-full flex-wrap items-center gap-3 lg:w-auto">
           <label className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--muted)]">
             <span>{t("type")}</span>
             <select
@@ -410,9 +410,9 @@ export default function AssetTable({
             </select>
           </label>
           <label className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--muted)]">
-            <span>{t("group")}</span>
+            <span className="shrink-0">{t("group")}</span>
             <select
-              className="rounded bg-transparent text-[var(--foreground)] outline-none"
+              className="max-w-40 truncate rounded bg-transparent text-[var(--foreground)] outline-none"
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
             >
