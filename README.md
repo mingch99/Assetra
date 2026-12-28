@@ -63,7 +63,7 @@ Details: [`docs/architecture/system-design.md`](docs/architecture/system-design.
 | **Database** | PostgreSQL (Neon) · Prisma 6 |
 | **Market data ETL** | Python 3.12 · pandas · yfinance · psycopg |
 | **External services** | Finnhub · OpenAI · Resend |
-| **CI / scheduling** | GitHub Actions (pytest CI, daily price sync cron) |
+| **CI / scheduling** | GitHub Actions (frontend and pytest CI, daily price sync cron) |
 | **Hosting** | Vercel |
 
 ---
@@ -80,7 +80,7 @@ Assetra/
 │   └── prisma/            #   schema and migrations
 ├── mle/                   # Python market data ETL (Yahoo → DailyMarketPrice → MarketFeature)
 ├── docs/                  # Product, architecture and setup docs
-└── .github/workflows/     # MLE CI and daily price sync
+└── .github/workflows/     # Frontend CI, MLE CI and daily price sync
 ```
 
 Each major folder has its own README:
@@ -116,9 +116,9 @@ Environment variables, the market data pipeline, and Vercel deployment: [`docs/s
 | Done | Live quotes, allocation chart |
 | Done | CSV import, replacing Plaid ([ADR 0001](docs/decisions/0001-replace-plaid-with-csv-import.md)) |
 | Done | Daily market data ETL + features + CI |
+| Done | Frontend CI: lint, type check and tests on every PR |
 | Done | Risk snapshot, 1-year backtest against the S&P 500, AI advisor |
 | Next | Give the AI advisor the stored market history (returns, volatility, trends) |
-| Next | Frontend CI (lint + typecheck) |
 | Later | Deeper risk metrics (correlation, drawdown, VaR) |
 
 Details: [`docs/product/roadmap.md`](docs/product/roadmap.md)

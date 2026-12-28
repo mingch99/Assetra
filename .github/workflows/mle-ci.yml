@@ -1,16 +1,11 @@
 name: MLE CI
 
+# No path filter: this is a required check, and GitHub leaves a required check
+# pending forever when a path filter skips its workflow.
 on:
   push:
-    paths:
-      - "mle/**"
-      - "frontend/prisma/migrations/**"
-      - ".github/workflows/mle-ci.yml"
+    branches: [main]
   pull_request:
-    paths:
-      - "mle/**"
-      - "frontend/prisma/migrations/**"
-      - ".github/workflows/mle-ci.yml"
 
 jobs:
   test:

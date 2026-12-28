@@ -113,7 +113,8 @@ Only `mle/` (Python) inserts or updates `DailyMarketPrice` and `MarketFeature`, 
 
 | Workflow | Trigger | Does |
 |----------|---------|------|
-| [`mle-ci.yml`](../../.github/workflows/mle-ci.yml) | Push / PR touching `mle/**` | `pytest` |
+| [`frontend-ci.yml`](../../.github/workflows/frontend-ci.yml) | Every PR, push to `main` | ESLint, type check, unit tests |
+| [`mle-ci.yml`](../../.github/workflows/mle-ci.yml) | Every PR, push to `main` | `pytest` |
 | [`sync-daily-prices.yml`](../../.github/workflows/sync-daily-prices.yml) | Weekdays 22:00 UTC, manual | Price sync + feature compute |
 
 Hosting: Vercel (root directory `frontend`). Setup: [setup.md](../setup.md).

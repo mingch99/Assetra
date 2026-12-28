@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { translate } from "@/lib/i18n/messages";
@@ -26,26 +26,39 @@ type LanguageContextValue = {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 function readStoredLocale(): Locale {
-  if (typeof window === "undefined") return DEFAULT_LOCALE;
   const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
   return stored === "zh" || stored === "en" ? stored : DEFAULT_LOCALE;
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+const listeners = new Set<() => void>();
 
-  useEffect(() => {
-    setLocaleState(readStoredLocale());
-  }, []);
+function subscribeToLocale(onChange: () => void) {
+  listeners.add(onChange);
+  // The "storage" event only fires in other tabs, so this tab needs `listeners`.
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function storeLocale(next: Locale) {
+  window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
+  listeners.forEach((notify) => notify());
+}
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  // The server cannot read localStorage, so the first render uses the default
+  // locale on both sides and React switches to the stored one after hydration.
+  const locale = useSyncExternalStore(
+    subscribeToLocale,
+    readStoredLocale,
+    () => DEFAULT_LOCALE
+  );
 
   useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-Hant" : "en";
-    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   }, [locale]);
-
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
-  }, []);
 
   const t = useCallback(
     (key: MessageKey, vars?: Record<string, string | number>) =>
@@ -54,8 +67,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ locale, setLocale, t }),
-    [locale, setLocale, t]
+    () => ({ locale, setLocale: storeLocale, t }),
+    [locale, t]
   );
 
   return (
