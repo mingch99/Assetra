@@ -1,20 +1,11 @@
+import type { Backtest } from "@/lib/market/backtest";
+
 type ApiSuccess<T> = {
   data: T;
 };
 
 type ApiError = {
   error?: string;
-};
-
-export type HistoryPoint = {
-  date: string;
-  value: number;
-};
-
-export type PortfolioHistoryResponse = {
-  range: string;
-  points: HistoryPoint[];
-  warning?: string;
 };
 
 export type PortfolioRiskMetrics = {
@@ -55,11 +46,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return json.data;
 }
 
-export function fetchPortfolioHistory(range: string) {
-  return request<PortfolioHistoryResponse>(
-    `/api/portfolio/history?range=${encodeURIComponent(range)}`,
-    { method: "GET", cache: "no-store" }
-  );
+export function fetchPortfolioBacktest() {
+  return request<Backtest>("/api/portfolio/backtest", {
+    method: "GET",
+    cache: "no-store",
+  });
 }
 
 export function fetchPortfolioRisk() {

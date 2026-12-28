@@ -69,6 +69,25 @@ export const zh = {
   returnVolLoading: "正在載入風險指標…",
   returnVolCoverage: "目前涵蓋 {pct}% 具歷史資料的持股。",
 
+  backtestTitle: "一年回測：你的持股與大盤",
+  backtestAssumption:
+    "假設過去一年都持有現在這些標的與數量，並計入股息。這不是你的實際報酬，因為系統沒有記錄買賣日期。",
+  backtestPeriod: "{start} 至 {end}",
+  backtestPortfolio: "你的持股",
+  backtestBenchmark: "S&P 500（{symbol}）",
+  backtestAhead: "領先大盤 {points} 個百分點",
+  backtestBehind: "落後大盤 {points} 個百分點",
+  backtestEven: "與大盤持平",
+  backtestExcluded: "未納入（沒有完整一年的股價）：{symbols}",
+  backtestShowTable: "以表格顯示",
+  backtestDate: "日期",
+  backtestLoading: "正在載入回測…",
+  backtestFailed: "無法載入回測，請重新整理頁面再試一次。",
+  backtestNoHoldings: "新增持股後，就能和大盤比較。",
+  backtestNoBenchmark: "大盤股價尚未就緒，下次每日更新後會顯示。",
+  backtestNoHistory:
+    "目前的持股都還沒有完整一年的股價。新持股的歷史股價會在下次每日更新時補上。",
+
   manageGroups: "管理群組",
   groupsTitle: "群組",
   newGroupName: "新群組名稱",

@@ -29,7 +29,7 @@ frontend/
 ├── lib/                      # Server-side domain logic + client API wrappers → lib/README.md
 ├── ai-agent/                 # Self-contained AI advisor module → ai-agent/README.md
 ├── prisma/                   # Schema and migrations → prisma/README.md
-└── types/asset.ts            # Shared Asset / Group / HistoryRange types
+└── types/asset.ts            # Shared Asset / Group types
 ```
 
 ---
@@ -54,7 +54,7 @@ frontend/
 | `AssetTable` | Holdings list with live prices and P&L; hosts `AddAssetMenu` and `GroupManager` |
 | `AddAssetMenu` | Entry point for `AssetForm` (manual add with symbol search) |
 | `GroupManager` | Create, rename, delete groups |
-| `PortfolioValueChart` | Value over time for 7d / 30d / 90d / YTD / 1Y — **not rendered anywhere yet** |
+| `BacktestChart` | 1-year backtest of current holdings against the S&P 500 |
 | `UserMenu` | Profile, password change, account deletion, logout |
 | `LanguageSwitcher` | EN / 中文 |
 
@@ -73,7 +73,7 @@ All routes except auth entry points require a session cookie and return `{ data 
 | `/api/assets/import` | POST | Add holdings from CSV text |
 | `/api/assets/[id]` | GET, PUT, DELETE | Single holding |
 | `/api/groups`, `/api/groups/[id]` | CRUD | Asset groups |
-| `/api/portfolio/history?range=` | GET | Value history (`7d`, `30d`, `90d`, `ytd`, `1y`) |
+| `/api/portfolio/backtest` | GET | 1-year backtest of current holdings against SPY |
 | `/api/portfolio/risk` | GET | Weighted return / volatility from `MarketFeature` |
 | `/api/quotes` | GET | Live quotes for the user's holdings |
 | `/api/symbols/search?q=` | GET | US stock / ETF search (Finnhub) |

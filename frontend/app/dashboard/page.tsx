@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import PortfolioCard from "@/components/PortfolioCard";
 import AllocationChart from "@/components/AllocationChart";
+import BacktestChart from "@/components/BacktestChart";
 import ReturnVolatilityCard from "@/components/ReturnVolatilityCard";
 import AssetTable from "@/components/AssetTable";
 import UserMenu from "@/components/UserMenu";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { AgentChatWidget } from "@/ai-agent";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import type { Backtest } from "@/lib/market/backtest";
 import type { Asset, AssetGroup, NewAsset } from "@/types/asset";
 import {
   createAsset,
@@ -19,6 +21,7 @@ import {
   updateAsset,
 } from "@/lib/api/assets";
 import {
+  fetchPortfolioBacktest,
   fetchPortfolioRisk,
   type PortfolioRiskMetrics,
 } from "@/lib/api/portfolio";
@@ -64,6 +67,7 @@ export default function DashboardPage() {
     null
   );
   const [isRiskLoading, setIsRiskLoading] = useState(false);
+  const [backtest, setBacktest] = useState<Backtest | null>(null);
 
   useEffect(() => {
     async function loadSession() {
@@ -80,16 +84,14 @@ export default function DashboardPage() {
     void loadSession();
   }, [router]);
 
-  const refreshRiskMetrics = useCallback(async () => {
+  const refreshPortfolioAnalysis = useCallback(async () => {
     setIsRiskLoading(true);
-    try {
-      const data = await fetchPortfolioRisk();
-      setRiskMetrics(data);
-    } catch {
-      // Keep last known metrics; card shows empty if none.
-    } finally {
-      setIsRiskLoading(false);
-    }
+    // Keep the last known data when a request fails.
+    await Promise.all([
+      fetchPortfolioRisk().then(setRiskMetrics, () => {}),
+      fetchPortfolioBacktest().then(setBacktest, () => {}),
+    ]);
+    setIsRiskLoading(false);
   }, []);
 
   useEffect(() => {
@@ -99,18 +101,20 @@ export default function DashboardPage() {
       try {
         setIsLoading(true);
         setError("");
-        const [assetsData, groupsData, quotesData, riskData] =
+        const [assetsData, groupsData, quotesData, riskData, backtestData] =
           await Promise.all([
             fetchAssets(),
             fetchGroups().catch(() => [] as AssetGroup[]),
             fetchQuotes().catch(() => ({} as QuoteMap)),
             fetchPortfolioRisk().catch(() => null),
+            fetchPortfolioBacktest().catch(() => null),
           ]);
         setAssets(assetsData.map(normalizeAsset));
         setGroups(groupsData);
         setQuotes(quotesData);
         setQuotesUpdatedAt(new Date());
         setRiskMetrics(riskData);
+        setBacktest(backtestData);
         setIsPortfolioLoaded(true);
       } catch (err) {
         const message =
@@ -131,7 +135,6 @@ export default function DashboardPage() {
       const quotesData = await fetchQuotes();
       setQuotes(quotesData);
       setQuotesUpdatedAt(new Date());
-      // Do not refresh the history chart on every quote poll — that caused layout jump.
     } catch (err) {
       if (!silent) {
         const message =
@@ -168,7 +171,7 @@ export default function DashboardPage() {
         normalizeAsset(createdAsset),
       ]);
       setError("");
-      void refreshRiskMetrics();
+      void refreshPortfolioAnalysis();
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to create asset.";
@@ -192,7 +195,7 @@ export default function DashboardPage() {
       setError(err instanceof Error ? err.message : "Failed to load assets.");
     }
     void refreshQuotes({ silent: true });
-    void refreshRiskMetrics();
+    void refreshPortfolioAnalysis();
     return result;
   }
 
@@ -204,7 +207,7 @@ export default function DashboardPage() {
     try {
       await deleteAsset(assetId);
       setError("");
-      void refreshRiskMetrics();
+      void refreshPortfolioAnalysis();
     } catch (err) {
       if (deletedAsset) {
         setAssets((prevAssets) => [...prevAssets, deletedAsset]);
@@ -242,7 +245,7 @@ export default function DashboardPage() {
         )
       );
       setError("");
-      void refreshRiskMetrics();
+      void refreshPortfolioAnalysis();
     } catch (err) {
       if (previousAsset) {
         setAssets((prevAssets) =>
@@ -342,6 +345,8 @@ export default function DashboardPage() {
           metrics={riskMetrics}
           isLoading={isRiskLoading || isLoading}
         />
+
+        <BacktestChart backtest={backtest} isLoading={isLoading} />
 
         <AllocationChart
           allAssets={assetsWithPrices}

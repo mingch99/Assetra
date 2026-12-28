@@ -9,6 +9,10 @@
   --accent: #d4af37;
   --accent-hover: #e2c35a;
   --border: #2a2924;
+  /* Chart lines are darker than --accent so both stay readable and distinct, also for colorblind users. */
+  --chart-portfolio: #b8962a;
+  --chart-benchmark: #338ced;
+  --chart-zero: #6b6a63;
 }
 
 @theme inline {

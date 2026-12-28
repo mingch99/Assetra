@@ -25,6 +25,10 @@ from price_db import (  # noqa: E402
     load_portfolio_symbols,
 )
 
+# The dashboard compares portfolios with this ETF, so it is synced even when nobody holds it.
+# Same symbol as BENCHMARK_SYMBOL in frontend/lib/market/backtest.ts.
+BENCHMARK_SYMBOL = "SPY"
+
 # return1y compares today with 250 bars ago, so the oldest window needs 251 bars.
 MIN_HISTORY_BARS = 251
 # "1y" returns about 250 bars, which can be one short. "2y" always covers the 1-year window.
@@ -81,6 +85,8 @@ def resolve_targets(symbols_arg: str | None) -> list[str]:
             file=sys.stderr,  # file=sys.stderr 用於將錯誤訊息寫入 stderr
         )
         sys.exit(1)  # sys.exit(1) 用於退出程式，並返回 1 表示程式執行失敗
+    if BENCHMARK_SYMBOL not in symbols:
+        symbols = [*symbols, BENCHMARK_SYMBOL]
     return symbols
 
 
@@ -93,7 +99,7 @@ def main() -> None:
     parser.add_argument(
         "--symbols",
         default=None,
-        help="Comma-separated tickers. Default: distinct symbols from Asset table.",
+        help="Comma-separated tickers. Default: distinct symbols from Asset table, plus the benchmark.",
     )
     # --period 用於指定要同步的 Period
     parser.add_argument(

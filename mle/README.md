@@ -5,7 +5,7 @@ Batch pipeline that stores **daily market data** for every symbol held in Assetr
 ## Data flow
 
 ```text
-Asset table (distinct Stock / ETF symbols)
+Asset table (distinct Stock / ETF symbols) + SPY as the benchmark
         │
         ▼
 sync_prices.py  ── Yahoo Finance (yfinance) ──▶  DailyMarketPrice   (OHLCV per symbol per day)
@@ -14,7 +14,8 @@ sync_prices.py  ── Yahoo Finance (yfinance) ──▶  DailyMarketPrice   (O
 compute_market_features.py  ─────────────────▶  MarketFeature      (MA20, returns, volatility)
         │
         ▼
-GET /api/portfolio/risk  →  dashboard return / volatility card
+GET /api/portfolio/risk      →  dashboard return / volatility card
+GET /api/portfolio/backtest  →  dashboard 1-year backtest (DailyMarketPrice only)
 (next) AI advisor context
 ```
 

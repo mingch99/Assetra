@@ -113,12 +113,11 @@ Environment variables, the market data pipeline, and Vercel deployment: [`docs/s
 | Status | Item |
 |--------|------|
 | Done | Auth, holdings, balance sheet, groups, EN/ZH |
-| Done | Live quotes, allocation and value charts |
+| Done | Live quotes, allocation chart |
 | Done | CSV import, replacing Plaid ([ADR 0001](docs/decisions/0001-replace-plaid-with-csv-import.md)) |
 | Done | Daily market data ETL + features + CI |
-| Done | Risk snapshot, AI advisor |
+| Done | Risk snapshot, 1-year backtest against the S&P 500, AI advisor |
 | Next | Give the AI advisor the stored market history (returns, volatility, trends) |
-| Next | Put the portfolio value-history chart on the dashboard (component and API exist) |
 | Next | Frontend CI (lint + typecheck) |
 | Later | Deeper risk metrics (correlation, drawdown, VaR) |
 
